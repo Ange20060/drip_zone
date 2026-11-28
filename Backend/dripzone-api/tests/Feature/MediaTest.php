@@ -7,11 +7,9 @@ use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
-/** @property string $token */
 beforeEach(function () {
     Storage::fake('media');
     config(['media.public_url' => 'https://cdn.test']);
-    $this->token = User::factory()->create(['role' => 'owner'])->createToken('t')->plainTextToken;
 });
 
 function mediaProduct(): Product
@@ -26,9 +24,16 @@ function mediaProduct(): Product
 
 function upload($test, ?UploadedFile $file = null)
 {
-    return $test->withToken($test->token)->postJson('/api/v1/control/media', [
+    return asOwner($test)->postJson('/api/v1/control/media', [
         'file' => $file ?? UploadedFile::fake()->image('shoe.jpg', 1200, 900),
     ]);
+}
+
+function asOwner($test)
+{
+    $token = User::factory()->create(['role' => 'owner'])->createToken('media-test')->plainTextToken;
+
+    return $test->withToken($token);
 }
 
 it('exige l\'authentification', function () {
@@ -76,7 +81,7 @@ it('associe une image à un produit et l\'expose publiquement', function () {
     $p = mediaProduct();
     $mediaId = upload($this)->json('data.id');
 
-    $this->withToken($this->token)->postJson("/api/v1/control/products/{$p->id}/images", ['media_id' => $mediaId])
+    asOwner($this)->postJson("/api/v1/control/products/{$p->id}/images", ['media_id' => $mediaId])
         ->assertCreated();
 
     $res = $this->getJson("/api/v1/store/products/{$p->slug}")->assertOk();
@@ -89,8 +94,8 @@ it('refuse d\'associer deux fois la même image', function () {
     $mediaId = upload($this)->json('data.id');
     $url = "/api/v1/control/products/{$p->id}/images";
 
-    $this->withToken($this->token)->postJson($url, ['media_id' => $mediaId])->assertCreated();
-    $this->withToken($this->token)->postJson($url, ['media_id' => $mediaId])
+    asOwner($this)->postJson($url, ['media_id' => $mediaId])->assertCreated();
+    asOwner($this)->postJson($url, ['media_id' => $mediaId])
         ->assertStatus(422)->assertJsonValidationErrors('media_id');
 });
 
@@ -99,7 +104,7 @@ it('refuse une variante d\'un autre produit', function () {
     $other = mediaProduct();
     $mediaId = upload($this)->json('data.id');
 
-    $this->withToken($this->token)->postJson("/api/v1/control/products/{$p->id}/images", [
+    asOwner($this)->postJson("/api/v1/control/products/{$p->id}/images", [
         'media_id' => $mediaId, 'variant_id' => $other->variants->first()->id,
     ])->assertStatus(422)->assertJsonValidationErrors('variant_id');
 });
@@ -109,10 +114,10 @@ it('réordonne les images', function () {
     $ids = [];
     foreach (range(1, 2) as $i) {
         $m = upload($this, UploadedFile::fake()->image("i{$i}.jpg", 800, 800))->json('data.id');
-        $ids[] = $this->withToken($this->token)->postJson("/api/v1/control/products/{$p->id}/images", ['media_id' => $m])->json('id');
+        $ids[] = asOwner($this)->postJson("/api/v1/control/products/{$p->id}/images", ['media_id' => $m])->json('id');
     }
 
-    $this->withToken($this->token)->putJson("/api/v1/control/products/{$p->id}/images/order", ['ids' => array_reverse($ids)])
+    asOwner($this)->putJson("/api/v1/control/products/{$p->id}/images/order", ['ids' => array_reverse($ids)])
         ->assertOk();
 
     expect($p->images()->pluck('id')->all())->toBe(array_reverse($ids));
@@ -121,18 +126,18 @@ it('réordonne les images', function () {
 it('refuse un ordre incomplet', function () {
     $p = mediaProduct();
     $m = upload($this)->json('data.id');
-    $this->withToken($this->token)->postJson("/api/v1/control/products/{$p->id}/images", ['media_id' => $m]);
+    asOwner($this)->postJson("/api/v1/control/products/{$p->id}/images", ['media_id' => $m]);
 
-    $this->withToken($this->token)->putJson("/api/v1/control/products/{$p->id}/images/order", ['ids' => [999]])
+    asOwner($this)->putJson("/api/v1/control/products/{$p->id}/images/order", ['ids' => [999]])
         ->assertStatus(422);
 });
 
 it('refuse de supprimer une image utilisée', function () {
     $p = mediaProduct();
     $m = upload($this)->json('data.id');
-    $this->withToken($this->token)->postJson("/api/v1/control/products/{$p->id}/images", ['media_id' => $m]);
+    asOwner($this)->postJson("/api/v1/control/products/{$p->id}/images", ['media_id' => $m]);
 
-    $this->withToken($this->token)->deleteJson("/api/v1/control/media/{$m}")->assertStatus(409);
+    asOwner($this)->deleteJson("/api/v1/control/media/{$m}")->assertStatus(409);
 });
 
 it('supprime une image libre avec ses fichiers', function () {
@@ -140,7 +145,7 @@ it('supprime une image libre avec ses fichiers', function () {
     $media = \App\Models\Media::find($m);
     $paths = $media->paths();
 
-    $this->withToken($this->token)->deleteJson("/api/v1/control/media/{$m}")->assertNoContent();
+    asOwner($this)->deleteJson("/api/v1/control/media/{$m}")->assertNoContent();
 
     foreach ($paths as $path) {
         expect(Storage::disk('media')->exists($path))->toBeFalse();

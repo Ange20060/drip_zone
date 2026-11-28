@@ -1,7 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AuthController;
-use App\Http\Controllers\Api\V1\Control\{BrandController, CategoryController, MediaController, ProductController, ProductImageController, VariantController};
+use App\Http\Controllers\Api\V1\Control\{BrandController, CategoryController, MediaController, ProductController, ProductImageController, VariantController,SupplierController,PurchaseOrderController};
 use App\Http\Controllers\Api\V1\Store\CatalogController;
 use Illuminate\Support\Facades\Route;
 
@@ -37,6 +37,17 @@ Route::prefix('v1')->group(function () {
       Route::post('products/{product}/images', [ProductImageController::class, 'store']);
       Route::put('products/{product}/images/order', [ProductImageController::class, 'reorder']);
       Route::delete('product-images/{image}', [ProductImageController::class, 'destroy']);
+
+      Route::apiResource('suppliers', SupplierController::class);
+Route::post('suppliers/{supplier}/products', [SupplierController::class, 'upsertProduct']);
+Route::delete('suppliers/{supplier}/products/{supplierProduct}', [SupplierController::class, 'destroyProduct']);
+
+Route::apiResource('purchase-orders', PurchaseOrderController::class)->except('destroy');
+Route::post('purchase-orders/{purchaseOrder}/place', [PurchaseOrderController::class, 'place']);
+Route::post('purchase-orders/{purchaseOrder}/cancel', [PurchaseOrderController::class, 'cancel']);
+Route::post('purchase-orders/{purchaseOrder}/close', [PurchaseOrderController::class, 'close']);
+Route::post('purchase-orders/{purchaseOrder}/payments', [PurchaseOrderController::class, 'addPayment']);
+Route::post('purchase-orders/{purchaseOrder}/receipts', [PurchaseOrderController::class, 'receive']);
     });
   });
 });
