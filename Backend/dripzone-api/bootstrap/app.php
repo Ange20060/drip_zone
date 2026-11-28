@@ -16,8 +16,10 @@ return Application::configure(basePath: dirname(__DIR__))
     $middleware->alias(['role' => \App\Http\Middleware\EnsureRole::class]);
   })
 
-  ->withExceptions(function (Exceptions $exceptions): void {
-    $exceptions->shouldRenderJsonWhen(
-      fn(Request $request) => $request->is('api/*') || $request->expectsJson(),
-    );
+  ->withExceptions(function (Exceptions $exceptions) {
+    $exceptions->render(function (\App\Exceptions\InsufficientStockException $e, $request) {
+        if ($request->is('api/*')) {
+            return response()->json(['message' => $e->getMessage(), 'available' => $e->available], 409);
+        }
+    });
   })->create();

@@ -4,6 +4,9 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use LogicException;
 
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+
 class InventoryMovement extends Model
 {
     public const UPDATED_AT = null;
@@ -18,4 +21,9 @@ class InventoryMovement extends Model
         static::updating(fn () => throw new LogicException('Les mouvements de stock sont immuables : créer un mouvement compensatoire.'));
         static::deleting(fn () => throw new LogicException('Les mouvements de stock ne peuvent pas être supprimés.'));
     }
+
+    public function variant(): BelongsTo
+{
+    return $this->belongsTo(ProductVariant::class, 'variant_id');
+}
 }
