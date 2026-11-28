@@ -1,18 +1,42 @@
 <?php
+
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\Control\{BrandController, CategoryController, MediaController, ProductController, ProductImageController, VariantController};
+use App\Http\Controllers\Api\V1\Store\CatalogController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
-    Route::post('auth/login', [AuthController::class, 'login'])->middleware('throttle:login');
+  Route::post('auth/login', [AuthController::class, 'login'])->middleware('throttle:login');
 
-    Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
-        Route::post('auth/logout', [AuthController::class, 'logout']);
-        Route::get('auth/me', [AuthController::class, 'me']);
+  // Boutique publique
+  Route::prefix('store')->middleware('throttle:api')->group(function () {
+    Route::get('products', [CatalogController::class, 'index']);
+    Route::get('products/{slug}', [CatalogController::class, 'show']);
+    Route::get('brands', [CatalogController::class, 'brands']);
+    Route::get('categories', [CatalogController::class, 'categories']);
+  });
 
-        Route::prefix('control')->middleware('role:owner')->group(function () {
-            Route::get('ping', fn () => response()->json(['ok' => true]));
-            // Les routes de l'administration viendront ici
-        });
+  Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
+    Route::post('auth/logout', [AuthController::class, 'logout']);
+    Route::get('auth/me', [AuthController::class, 'me']);
+
+    Route::prefix('control')->middleware('role:owner')->group(function () {
+      Route::get('ping', fn() => response()->json(['ok' => true]));
+
+      Route::apiResource('brands', BrandController::class)->except('show');
+      Route::apiResource('categories', CategoryController::class)->except('show');
+      Route::apiResource('products', ProductController::class);
+      Route::post('products/{product}/variants', [VariantController::class, 'store']);
+      Route::match(['put', 'patch'], 'variants/{variant}', [VariantController::class, 'update']);
+      Route::delete('variants/{variant}', [VariantController::class, 'destroy']);
+      Route::get('media', [MediaController::class, 'index']);
+      Route::post('media', [MediaController::class, 'store'])->middleware('throttle:uploads');
+      Route::patch('media/{media}', [MediaController::class, 'update']);
+      Route::delete('media/{media}', [MediaController::class, 'destroy']);
+
+      Route::post('products/{product}/images', [ProductImageController::class, 'store']);
+      Route::put('products/{product}/images/order', [ProductImageController::class, 'reorder']);
+      Route::delete('product-images/{image}', [ProductImageController::class, 'destroy']);
     });
+  });
 });
-

@@ -31,6 +31,9 @@ class AppServiceProvider extends ServiceProvider
     RateLimiter::for('api', fn(Request $r) =>
     Limit::perMinute(60)->by($r->user()?->id ?: $r->ip()));
 
+    RateLimiter::for('uploads', fn(Request $r) =>
+    Limit::perMinute(10)->by($r->user()?->id ?: $r->ip()));
+
     // Le propriétaire passe toutes les policies ; les futurs rôles seront
     // contrôlés policy par policy.
     Gate::before(fn($user) => $user->isOwner() ? true : null);

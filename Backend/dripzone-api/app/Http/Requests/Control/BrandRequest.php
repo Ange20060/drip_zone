@@ -1,29 +1,22 @@
 <?php
-
 namespace App\Http\Requests\Control;
 
-use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class BrandRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     */
-    public function authorize(): bool
-    {
-        return false;
-    }
+    public function authorize(): bool { return true; } // accès protégé par role:owner
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, ValidationRule|array<mixed>|string>
-     */
     public function rules(): array
     {
+        $id = $this->route('brand')?->id;
+        $req = $this->isMethod('POST') ? 'required' : 'sometimes';
+
         return [
-            //
+            'name' => [$req, 'string', 'max:120'],
+            'slug' => ['nullable', 'string', 'max:140', 'regex:/^[a-z0-9-]+$/', Rule::unique('brands', 'slug')->ignore($id)],
+            'is_own' => ['sometimes', 'boolean'],
         ];
     }
 }
