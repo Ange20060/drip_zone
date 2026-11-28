@@ -1,7 +1,12 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import './index.css'
-import App from './App.tsx'
+import '@fontsource-variable/inter'
+import '@fontsource/bodoni-moda/400.css'
+import '@fontsource/bodoni-moda/500.css'
+import '@fontsource/archivo-narrow/500.css'
+import '@fontsource/archivo-narrow/700.css'
+import '@/styles/index.css'
+import { App } from '@/App'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

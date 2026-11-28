@@ -1,0 +1,40 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #111111;
+  --color-paper: #F5F2EC;
+  --color-dz-blue: #173C78;
+  --color-earth: #75442D;
+  --color-chrome: #B8B6B1;
+  --color-pure: #FFFFFF;
+
+  --font-display: "Bodoni Moda", "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-impact: "Archivo Narrow", "Arial Narrow", sans-serif;
+}
+
+@layer base {
+  html { background: var(--color-paper); color: var(--color-ink); }
+  body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+  :focus-visible { outline: 2px solid var(--color-dz-blue); outline-offset: 2px; }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center bg-ink px-6 font-impact text-sm font-bold uppercase tracking-[0.15em] text-paper transition-colors hover:bg-dz-blue disabled:cursor-not-allowed disabled:bg-chrome disabled:text-ink/60;
+  }
+  .btn-outline {
+    @apply inline-flex min-h-11 items-center justify-center border border-ink px-6 font-impact text-sm font-bold uppercase tracking-[0.15em] transition-colors hover:bg-ink hover:text-paper;
+  }
+  .chip {
+    @apply inline-flex min-h-10 min-w-10 items-center justify-center border border-ink/30 px-3 text-sm transition-colors hover:border-ink aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-paper disabled:cursor-not-allowed disabled:text-ink/40 disabled:line-through;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
