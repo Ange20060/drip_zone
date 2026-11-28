@@ -14,6 +14,7 @@ Route::prefix('v1')->group(function () {
     Route::get('products/{slug}', [CatalogController::class, 'show']);
     Route::get('brands', [CatalogController::class, 'brands']);
     Route::get('categories', [CatalogController::class, 'categories']);
+    Route::get('facets', [CatalogController::class, 'facets']);
   });
 
   Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
@@ -54,6 +55,7 @@ Route::prefix('v1')->group(function () {
       Route::get('inventory/alerts', [InventoryController::class, 'alerts']);
       Route::post('inventory/adjustments', [InventoryController::class, 'adjust']);
       Route::patch('inventory/{inventory}/threshold', [InventoryController::class, 'threshold']);
+
     });
   });
 });

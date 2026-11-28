@@ -12,7 +12,7 @@ class InventoryMovement extends Model
     public const UPDATED_AT = null;
 
     protected $fillable = [
-        'variant_id', 'warehouse_id', 'type', 'quantity', 'reference_type', 'reference_id',
+        'variant_id', 'warehouse_id', 'type', 'reason', 'quantity', 'reference_type', 'reference_id',
         'reverses_movement_id', 'idempotency_key', 'note', 'created_by',
     ];
 

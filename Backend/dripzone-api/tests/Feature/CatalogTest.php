@@ -155,3 +155,16 @@ it('refuse de supprimer une marque qui a des produits', function () {
 
     $this->withToken(controlToken())->deleteJson("/api/v1/control/brands/{$p->brand_id}")->assertStatus(409);
 });
+
+it('expose les facettes des variantes publiées uniquement', function () {
+    makeProduct([], [
+        ['size' => '42', 'color' => 'Noir', 'price_xof' => 10000],
+        ['size' => '9', 'color' => 'Blanc', 'price_xof' => 90000],
+    ]);
+    makeProduct(['published_at' => null], [['size' => '50', 'price_xof' => 1]]);
+
+    $res = $this->getJson('/api/v1/store/facets')->assertOk();
+
+    expect($res->json('data.sizes'))->toBe(['9', '42']);
+    expect($res->json('data.price'))->toBe(['min' => 10000, 'max' => 90000]);
+});

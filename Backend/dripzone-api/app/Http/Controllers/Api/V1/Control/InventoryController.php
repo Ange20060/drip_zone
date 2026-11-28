@@ -52,8 +52,10 @@ class InventoryController extends Controller
 
         $items = $this->base()
             ->when($f['q'] ?? null, function ($q, $t) {
-                $like = '%' . addcslashes($t, '%_\\') . '%';
-                $q->where(fn ($w) => $w->where('v.sku', 'ilike', $like)->orWhere('p.name', 'ilike', $like));
+                $like = '%' . str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $t) . '%';
+                $q->where(fn ($w) => $w
+                    ->whereRaw("LOWER(v.sku) LIKE LOWER(?) ESCAPE '!'", [$like])
+                    ->orWhereRaw("LOWER(p.name) LIKE LOWER(?) ESCAPE '!'", [$like]));
             })
             ->when(($f['status'] ?? null) === 'out', fn ($q) => $q->out())
             ->when(($f['status'] ?? null) === 'low', fn ($q) => $q->low())
