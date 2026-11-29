@@ -73,7 +73,7 @@ function ProductView({ product }: { product: Product }) {
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 lg:px-8 lg:py-12">
+    <div className="product-detail mx-auto">
       <nav aria-label="Fil d’Ariane" className="mb-6 text-sm text-ink/60">
         <Link to="/shop" className="hover:underline">Shop</Link>
         {product.category && <> / <Link to={`/shop?category=${product.category.slug}`} className="hover:underline">{product.category.name}</Link></>}
@@ -81,7 +81,7 @@ function ProductView({ product }: { product: Product }) {
 
       <div className="grid gap-8 lg:grid-cols-2 lg:gap-14">
         <div>
-          <div className="aspect-[4/5] overflow-hidden bg-pure">
+          <div className="product-gallery aspect-[4/5]">
             {image?.urls ? (
               <img
                 src={image.urls.lg}
@@ -108,7 +108,7 @@ function ProductView({ product }: { product: Product }) {
           )}
         </div>
 
-        <div className="lg:sticky lg:top-24 lg:self-start">
+        <div className="product-info lg:sticky lg:top-24 lg:self-start">
           {product.brand && <p className="text-sm uppercase tracking-wider text-ink/60">{product.brand.name}</p>}
           <h1 className="mt-1 font-display text-4xl leading-tight lg:text-5xl">{product.name}</h1>
 

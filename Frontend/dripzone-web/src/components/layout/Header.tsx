@@ -20,8 +20,11 @@ export function Header() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-ink/10 bg-paper/95 backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-7xl items-center gap-4 px-4 lg:h-16 lg:px-8">
+      <div className="site-announcement">
+        <span aria-hidden="true">✳</span> Drip Zone · Avenue229 · Fais parler ton drip <span aria-hidden="true">✳</span>
+      </div>
+      <header className="site-header sticky top-0 z-40 border-b">
+        <div className="site-header-inner mx-auto flex items-center gap-4">
           <button
             className="-ml-2 p-2 lg:hidden"
             aria-label="Ouvrir le menu"
@@ -35,10 +38,10 @@ export function Header() {
           <Link to="/" className="mr-auto lg:mr-6" onClick={() => setOpen(false)}><Logo /></Link>
 
           <nav aria-label="Navigation principale" className="hidden flex-1 lg:block">
-            <ul className="flex gap-6">
+            <ul className="desktop-nav-list flex">
               {PRIMARY_NAV.map((item) => (
                 <li key={item.label}>
-                  <Link to={item.to} className="font-impact text-sm uppercase tracking-[0.12em] hover:text-dz-blue">
+                  <Link to={item.to} className="desktop-nav-link font-impact uppercase hover:text-ink">
                     {item.label}
                   </Link>
                 </li>
@@ -47,16 +50,16 @@ export function Header() {
           </nav>
 
           <div className="flex items-center gap-1">
-            <Link to="/shop" aria-label="Rechercher" className="p-2"><SearchIcon /></Link>
-            <Link to="/track" className="hidden p-2 text-sm hover:text-dz-blue sm:block">Suivi</Link>
-            <Link to="/cart" aria-label="Panier" className="p-2"><BagIcon /></Link>
+            <Link to="/shop" aria-label="Rechercher" className="header-action"><SearchIcon /></Link>
+            <Link to="/track" className="header-action hidden px-2 text-xs font-medium sm:flex">Suivi</Link>
+            <Link to="/cart" aria-label="Panier" className="header-action"><BagIcon /></Link>
           </div>
         </div>
       </header>
 
       {/* Hors du header : backdrop-filter casserait le positionnement fixed du tiroir */}
       {open && (
-        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
+        <div className="mobile-drawer fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
           <button className="absolute inset-0 bg-ink/50" aria-label="Fermer le menu" onClick={() => setOpen(false)} />
           <div id="mobile-menu" className="absolute inset-y-0 left-0 flex w-[85%] max-w-sm flex-col bg-paper p-6">
             <div className="mb-8 flex items-center justify-between">

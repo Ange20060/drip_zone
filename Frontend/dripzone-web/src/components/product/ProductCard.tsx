@@ -9,9 +9,9 @@ export function ProductCard({ product }: { product: Product }) {
   const varies = prices.length > 0 && Math.max(...prices) > Math.min(...prices)
 
   return (
-    <article>
-      <Link to={`/products/${product.slug}`} className="group block">
-        <div className="relative aspect-[4/5] overflow-hidden bg-pure">
+    <article className="product-card">
+      <Link to={`/products/${product.slug}`} className="product-card-link group">
+        <div className="product-card-image">
           {image?.urls ? (
             <img
               src={image.urls.md}
@@ -30,13 +30,15 @@ export function ProductCard({ product }: { product: Product }) {
             </div>
           )}
         </div>
-        <div className="mt-3 space-y-1">
-          {product.brand && <p className="text-xs uppercase tracking-wider text-ink/60">{product.brand.name}</p>}
-          <h3 className="font-impact text-base font-bold uppercase leading-tight">{product.name}</h3>
+        <div>
+          <div className="product-card-meta">
+            {product.brand && <span>{product.brand.name}</span>}
+            <AvailabilityBadge value={product.availability} />
+          </div>
+          <h3 className="product-card-name">{product.name}</h3>
           {min !== null && (
-            <p className="text-sm">{varies && <span className="text-ink/60">dès </span>}{formatXof(min)}</p>
+            <p className="product-card-price">{varies && <span className="text-ink/60">dès </span>}{formatXof(min)}</p>
           )}
-          <AvailabilityBadge value={product.availability} />
         </div>
       </Link>
     </article>
@@ -47,7 +49,7 @@ function AvailabilityBadge({ value }: { value: Product['availability'] }) {
   if (value == null) return null
 
   return (
-    <span className="inline-block text-xs uppercase tracking-wider text-ink/60">
+    <span className="inline-block text-[9px] uppercase tracking-wider text-ink/60">
       {String(value)}
     </span>
   )

@@ -35,8 +35,9 @@ export function CatalogPage() {
   const meta = products.data?.meta
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 lg:px-8 lg:py-12">
-      <h1 className="font-display text-4xl lg:text-6xl">{title}</h1>
+    <div className="catalog-page mx-auto">
+      <p className="section-kicker">Avenue229 / la sélection</p>
+      <h1 className="mt-3">{title}</h1>
 
       <div className="mt-6 flex flex-wrap items-center gap-3">
         <CatalogSearch key={filters.q} query={filters.q} onSearch={(q) => update({ q })} />
@@ -70,14 +71,14 @@ export function CatalogPage() {
           )}
 
           {products.isError && (
-            <div className="border border-ink/20 p-8 text-center">
+            <div className="error-panel border border-ink/20 p-8 text-center">
               <p>Impossible de charger les produits. Vérifie ta connexion.</p>
               <button type="button" className="btn mt-4" onClick={() => products.refetch()}>Réessayer</button>
             </div>
           )}
 
           {products.data && products.data.data.length === 0 && (
-            <div className="border border-ink/20 p-8 text-center">
+            <div className="error-panel border border-ink/20 p-8 text-center">
               <p>Aucun produit ne correspond à ces critères.</p>
               <button type="button" className="btn mt-4" onClick={reset}>Réinitialiser les filtres</button>
             </div>
