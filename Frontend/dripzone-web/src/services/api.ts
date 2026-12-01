@@ -13,6 +13,19 @@ export class ApiError extends Error {
 
 export type Query = Record<string, string | number | boolean | string[] | undefined | null>
 
+interface ApiErrorBody {
+  message?: string
+  errors?: Record<string, string[]>
+}
+
+interface ApiRequestOptions {
+  method?: string
+  query?: Query
+  token?: string
+  body?: unknown
+  signal?: AbortSignal
+}
+
 export function buildQuery(query: Query): string {
   const p = new URLSearchParams()
   for (const [key, value] of Object.entries(query)) {
@@ -25,14 +38,39 @@ export function buildQuery(query: Query): string {
   return s ? `?${s}` : ''
 }
 
-export async function apiGet<T>(path: string, query: Query = {}, signal?: AbortSignal): Promise<T> {
-  const res = await fetch(`${BASE}${path}${buildQuery(query)}`, {
-    headers: { Accept: 'application/json' },
-    signal,
+export async function apiRequest<T>(path: string, options: ApiRequestOptions = {}): Promise<T> {
+  const headers: Record<string, string> = { Accept: 'application/json' }
+  if (options.body !== undefined) headers['Content-Type'] = 'application/json'
+  if (options.token) headers.Authorization = `Bearer ${options.token}`
+
+  const response = await fetch(`${BASE}${path}${buildQuery(options.query ?? {})}`, {
+    method: options.method ?? 'GET',
+    headers,
+    body: options.body === undefined ? undefined : JSON.stringify(options.body),
+    signal: options.signal,
   })
-  if (!res.ok) {
-    const body = await res.json().catch(() => ({}))
-    throw new ApiError(res.status, body.message ?? 'Erreur réseau', body.errors)
+
+  const responseText = await response.text()
+  let payload: unknown
+  if (responseText) {
+    try {
+      payload = JSON.parse(responseText)
+    } catch {
+      if (response.ok) {
+        throw new ApiError(response.status, 'Réponse API invalide.')
+      }
+    }
   }
-  return res.json() as Promise<T>
+
+  if (!response.ok) {
+    const body = payload && typeof payload === 'object' ? payload as ApiErrorBody : undefined
+    throw new ApiError(response.status, body?.message ?? response.statusText ?? 'Erreur réseau', body?.errors)
+  }
+
+  if (response.status === 204) return undefined as T
+  return payload as T
+}
+
+export async function apiGet<T>(path: string, query: Query = {}, signal?: AbortSignal): Promise<T> {
+  return apiRequest<T>(path, { query, signal })
 }
