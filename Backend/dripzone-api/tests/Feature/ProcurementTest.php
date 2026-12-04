@@ -1,6 +1,16 @@
 <?php
 
-use App\Models\{Brand, Category, Inventory, InventoryMovement, Product, Supplier, User, Warehouse};
+use App\Models\Brand;
+use App\Models\Category;
+use App\Models\GoodsReceipt;
+use App\Models\Inventory;
+use App\Models\InventoryMovement;
+use App\Models\Product;
+use App\Models\ProductVariant;
+use App\Models\Supplier;
+use App\Models\SupplierProduct;
+use App\Models\User;
+use App\Models\Warehouse;
 
 beforeEach(function () {
     Warehouse::create(['name' => 'Principal', 'is_default' => true]);
@@ -8,13 +18,13 @@ beforeEach(function () {
     $this->supplier = Supplier::create(['name' => 'Fournisseur Test']);
 });
 
-function procVariant(): \App\Models\ProductVariant
+function procVariant(): ProductVariant
 {
     $b = Brand::firstOrCreate(['slug' => 'b'], ['name' => 'B']);
     $c = Category::firstOrCreate(['slug' => 'c'], ['name' => 'C']);
-    $p = Product::create(['brand_id' => $b->id, 'category_id' => $c->id, 'name' => 'P', 'slug' => 'p' . uniqid()]);
+    $p = Product::create(['brand_id' => $b->id, 'category_id' => $c->id, 'name' => 'P', 'slug' => 'p'.uniqid()]);
 
-    return $p->variants()->create(['sku' => 'S' . uniqid(), 'size' => '42', 'price_xof' => 45000]);
+    return $p->variants()->create(['sku' => 'S'.uniqid(), 'size' => '42', 'price_xof' => 45000]);
 }
 
 function makeOrder($t, $variant, int $qty = 10, int $cost = 30000, bool $place = true): int
@@ -48,6 +58,14 @@ it('exige l\'authentification', function () {
     $this->getJson('/api/v1/control/suppliers')->assertUnauthorized();
 });
 
+it('retourne les métadonnées de pagination des fournisseurs', function () {
+    $this->withToken($this->token)->getJson('/api/v1/control/suppliers')
+        ->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('meta.current_page', 1)
+        ->assertJsonPath('meta.last_page', 1);
+});
+
 it('crée un fournisseur et son tarif', function () {
     $v = procVariant();
 
@@ -59,7 +77,7 @@ it('crée un fournisseur et son tarif', function () {
         'variant_id' => $v->id, 'unit_cost_xof' => 27000,
     ])->assertOk(); // mise à jour, pas de doublon
 
-    expect(\App\Models\SupplierProduct::count())->toBe(1);
+    expect(SupplierProduct::count())->toBe(1);
 });
 
 it('reprend le tarif fournisseur quand le coût n\'est pas fourni', function () {
@@ -130,7 +148,7 @@ it('est idempotent : rejouer une réception n\'ajoute rien', function () {
 
     expect($replay->json('replayed'))->toBeTrue();
     expect(Inventory::first()->quantity_on_hand)->toBe(4);
-    expect(\App\Models\GoodsReceipt::count())->toBe(1);
+    expect(GoodsReceipt::count())->toBe(1);
 });
 
 it('refuse de recevoir plus que la quantité commandée', function () {
@@ -140,7 +158,7 @@ it('refuse de recevoir plus que la quantité commandée', function () {
 
     receive($this, $po, $item, 11, 'key-over-0001')->assertStatus(422);
     expect(Inventory::count())->toBe(0);
-    expect(\App\Models\GoodsReceipt::count())->toBe(0); // transaction annulée
+    expect(GoodsReceipt::count())->toBe(0); // transaction annulée
 });
 
 it('refuse une clé d\'idempotence réutilisée sur un autre bon', function () {

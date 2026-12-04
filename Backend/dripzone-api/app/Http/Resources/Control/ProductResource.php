@@ -14,6 +14,19 @@ class ProductResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        return parent::toArray($request);
+        $data = parent::toArray($request);
+
+        if ($this->relationLoaded('images')) {
+            $data['images'] = $this->images->map(function ($image) use ($request) {
+                $imageData = $image->toArray();
+                $imageData['media'] = $image->relationLoaded('media') && $image->media
+                    ? (new MediaResource($image->media))->toArray($request)
+                    : null;
+
+                return $imageData;
+            })->values()->all();
+        }
+
+        return $data;
     }
 }

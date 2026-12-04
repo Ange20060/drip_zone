@@ -27,7 +27,7 @@ class ProductRequest extends FormRequest
 
         if ($create) {
             $rules['variants'] = ['required', 'array', 'min:1', 'max:60'];
-            $rules += VariantRequest::fields('variants.*.');
+            $rules += VariantRequest::fields('variants.*.', skuOptional: true);
         }
 
         return $rules;

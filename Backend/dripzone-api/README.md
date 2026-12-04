@@ -56,3 +56,11 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 ## License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+
+## Drip Zone Control
+
+Apply database changes locally with `php artisan migrate`. The Control API and storefront checkout cover products, inventory, suppliers, procurement, orders, customers, deliveries, bank-transfer reconciliation, promo codes, delivery settings, media, archive, notifications, and the activity log.
+
+Customer payments are counted only after an owner records a bank transfer that has been checked against the bank statement. Client screenshots are not proof of payment. Mobile Money (MTN, Moov, and Celtiis) is intentionally unavailable until a payment aggregator and its signed webhook configuration are selected; do not enable or mark those methods as verified before that integration exists.
+
+Storefront order totals are calculated by the API using current variant prices and validated promo codes. Delivery fees are confirmed by the owner before payment; delivery-zone fees in Control are operational references, not automatically charged checkout rates.

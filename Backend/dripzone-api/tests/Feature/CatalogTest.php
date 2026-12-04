@@ -141,6 +141,25 @@ it('crée un produit avec ses variantes et génère le slug', function () {
     expect($res->json('data.variants.0.cost_xof'))->toBe(30000); // visible côté Control
 });
 
+it('génère un SKU unique pour les variantes sans SKU fourni', function () {
+    $brand = Brand::create(['name' => 'B', 'slug' => 'b']);
+    $cat = Category::create(['name' => 'C', 'slug' => 'c']);
+
+    $res = $this->withToken(controlToken())->postJson('/api/v1/control/products', [
+        'brand_id' => $brand->id, 'category_id' => $cat->id, 'name' => 'Air Auto SKU',
+        'variants' => [
+            ['size' => 'M', 'price_xof' => 45000],
+            ['size' => 'L', 'price_xof' => 45000],
+        ],
+    ])->assertCreated();
+
+    $skus = collect($res->json('data.variants'))->pluck('sku')->sort()->values();
+    expect($skus)->toHaveCount(2)
+        ->and($skus[0])->toMatch('/^DZ-P\d{6}-V01$/')
+        ->and($skus[1])->toMatch('/^DZ-P\d{6}-V02$/')
+        ->and($skus[0])->not->toBe($skus[1]);
+});
+
 it('refuse un SKU dupliqué', function () {
     $p = makeProduct();
     $existing = $p->variants->first()->sku;

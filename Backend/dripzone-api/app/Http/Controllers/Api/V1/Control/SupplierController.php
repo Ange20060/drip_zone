@@ -1,9 +1,14 @@
 <?php
+
 namespace App\Http\Controllers\Api\V1\Control;
 
 use App\Http\Controllers\Controller;
-use App\Models\{AuditLog, Supplier, SupplierProduct};
-use Illuminate\Http\{JsonResponse, Request, Response};
+use App\Models\AuditLog;
+use App\Models\Supplier;
+use App\Models\SupplierProduct;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 
 class SupplierController extends Controller
 {
@@ -26,10 +31,18 @@ class SupplierController extends Controller
     public function index(Request $request): JsonResponse
     {
         $suppliers = Supplier::withCount('purchaseOrders')
-            ->when($request->query('q'), fn ($q, $t) => $q->where('name', 'ilike', '%' . addcslashes($t, '%_\\') . '%'))
+            ->when($request->query('q'), fn ($q, $t) => $q->where('name', 'ilike', '%'.addcslashes($t, '%_\\').'%'))
             ->orderBy('name')->paginate(30);
 
-        return response()->json($suppliers);
+        return response()->json([
+            'data' => $suppliers->items(),
+            'meta' => [
+                'total' => $suppliers->total(),
+                'current_page' => $suppliers->currentPage(),
+                'last_page' => $suppliers->lastPage(),
+                'per_page' => $suppliers->perPage(),
+            ],
+        ]);
     }
 
     public function store(Request $request): JsonResponse

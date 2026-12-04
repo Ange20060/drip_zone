@@ -8,6 +8,14 @@ import '@fontsource/archivo-narrow/700.css'
 import '@/styles/index.css'
 import { App } from '@/App'
 
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch((error: unknown) => {
+      console.error('Échec de l’enregistrement du service worker.', error)
+    })
+  })
+}
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />

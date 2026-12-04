@@ -10,12 +10,18 @@ class VariantRequest extends FormRequest
     public function authorize(): bool { return true; }
 
     /** Règles réutilisables (variante seule ou imbriquée dans un produit). */
-    public static function fields(string $p = '', bool $partial = false, ?int $ignoreId = null): array
+    public static function fields(
+        string $p = '',
+        bool $partial = false,
+        ?int $ignoreId = null,
+        bool $skuOptional = false,
+    ): array
     {
         $req = $partial ? 'sometimes' : 'required';
+        $skuReq = $partial || $skuOptional ? 'sometimes' : 'required';
 
         return [
-            "{$p}sku" => [$req, 'string', 'max:64', 'regex:/^[A-Za-z0-9._-]+$/',
+            "{$p}sku" => [$skuReq, 'nullable', 'string', 'max:64', 'regex:/^[A-Za-z0-9._-]+$/',
                 Rule::unique('product_variants', 'sku')->ignore($ignoreId),
                 ...($p ? ['distinct'] : [])],
             "{$p}size" => ['nullable', 'string', 'max:20'],

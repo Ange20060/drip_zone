@@ -3,9 +3,11 @@ import { Link } from 'react-router-dom'
 import { Logo } from '../../components/brand/logo'
 import { BagIcon, CloseIcon, MenuIcon, SearchIcon } from '../../components/ui/icons'
 import { PRIMARY_NAV, SECONDARY_NAV } from '../../app/nav'
+import { useCart } from '../../features/cart/cart-context'
 
 export function Header() {
   const [open, setOpen] = useState(false)
+  const { count } = useCart()
 
   useEffect(() => {
     if (!open) return
@@ -50,9 +52,15 @@ export function Header() {
           </nav>
 
           <div className="flex items-center gap-1">
+            <Link to="/control" aria-label="Accéder à l’espace propriétaire" className="header-action hidden px-2 text-xs font-medium md:flex">
+              Espace pro
+            </Link>
             <Link to="/shop" aria-label="Rechercher" className="header-action"><SearchIcon /></Link>
             <Link to="/track" className="header-action hidden px-2 text-xs font-medium sm:flex">Suivi</Link>
-            <Link to="/cart" aria-label="Panier" className="header-action"><BagIcon /></Link>
+            <Link to="/cart" aria-label={`Panier${count ? `, ${count} article${count > 1 ? 's' : ''}` : ''}`} className="header-action header-cart">
+              <BagIcon />
+              {count > 0 && <span className="header-cart-count">{count > 99 ? '99+' : count}</span>}
+            </Link>
           </div>
         </div>
       </header>
@@ -78,6 +86,7 @@ export function Header() {
             <div className="mt-auto flex flex-col gap-3 border-t border-ink/10 pt-6 text-sm">
               <Link to="/cart" onClick={() => setOpen(false)}>Panier</Link>
               <Link to="/track" onClick={() => setOpen(false)}>Suivi de commande</Link>
+              <Link to="/control" className="mobile-admin-link" onClick={() => setOpen(false)}>Espace propriétaire <span aria-hidden="true">↗</span></Link>
             </div>
           </div>
         </div>

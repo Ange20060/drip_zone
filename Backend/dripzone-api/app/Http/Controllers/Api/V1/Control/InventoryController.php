@@ -1,15 +1,35 @@
 <?php
+
 namespace App\Http\Controllers\Api\V1\Control;
 
 use App\Http\Controllers\Controller;
-use App\Models\{AuditLog, Inventory, InventoryMovement, PurchaseOrder};
+use App\Models\AuditLog;
+use App\Models\Inventory;
+use App\Models\InventoryMovement;
+use App\Models\PurchaseOrder;
 use App\Services\InventoryService;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Http\{JsonResponse, Request};
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Validation\Rule;
 
 class InventoryController extends Controller
 {
+    private function paginated(LengthAwarePaginator $items): JsonResponse
+    {
+        return response()->json([
+            'data' => $items->items(),
+            'meta' => [
+                'total' => $items->total(),
+                'current_page' => $items->currentPage(),
+                'last_page' => $items->lastPage(),
+                'per_page' => $items->perPage(),
+            ],
+        ]);
+    }
+
     private function base(): Builder
     {
         return Inventory::query()
@@ -52,7 +72,7 @@ class InventoryController extends Controller
 
         $items = $this->base()
             ->when($f['q'] ?? null, function ($q, $t) {
-                $like = '%' . str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $t) . '%';
+                $like = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $t).'%';
                 $q->where(fn ($w) => $w
                     ->whereRaw("LOWER(v.sku) LIKE LOWER(?) ESCAPE '!'", [$like])
                     ->orWhereRaw("LOWER(p.name) LIKE LOWER(?) ESCAPE '!'", [$like]));
@@ -64,7 +84,7 @@ class InventoryController extends Controller
             ->paginate(30)
             ->withQueryString();
 
-        return response()->json($items->through(fn ($i) => $this->row($i)));
+        return $this->paginated($items->through(fn ($i) => $this->row($i)));
     }
 
     public function movements(Request $request): JsonResponse
@@ -81,12 +101,12 @@ class InventoryController extends Controller
             ->when($f['variant_id'] ?? null, fn ($q, $v) => $q->where('variant_id', $v))
             ->when($f['type'] ?? null, fn ($q, $t) => $q->where('type', $t))
             ->when($f['from'] ?? null, fn ($q, $d) => $q->where('created_at', '>=', $d))
-            ->when($f['to'] ?? null, fn ($q, $d) => $q->where('created_at', '<=', \Carbon\Carbon::parse($d)->endOfDay()))
+            ->when($f['to'] ?? null, fn ($q, $d) => $q->where('created_at', '<=', Carbon::parse($d)->endOfDay()))
             ->orderByDesc('id')
             ->paginate(30)
             ->withQueryString();
 
-        return response()->json($movements->through(fn ($m) => [
+        return $this->paginated($movements->through(fn ($m) => [
             'id' => $m->id,
             'type' => $m->type,
             'reason' => $m->reason,

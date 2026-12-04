@@ -6,6 +6,7 @@ import { formatXof, unique } from '../../lib/format'
 import { ApiError } from '../../services/api'
 import { catalogApi } from '../../services/catalog'
 import type { Product } from '../../types/api'
+import { useCart } from '../cart/cart-context'
 
 function AvailabilityBadge({ value }: { value: string | null | undefined }) {
   const labels: Record<string, string> = {
@@ -50,12 +51,14 @@ export function ProductPage() {
 
 function ProductView({ product }: { product: Product }) {
   useDocumentTitle(product.name)
+  const cart = useCart()
   const { variants, images } = product
 
   const colors = useMemo(() => unique(variants.map((v) => v.color)), [variants])
   const [color, setColor] = useState<string | null>(colors[0] ?? null)
   const [size, setSize] = useState<string | null>(null)
   const [imageIndex, setImageIndex] = useState(0)
+  const [addedToCart, setAddedToCart] = useState(false)
 
   const pool = colors.length ? variants.filter((v) => v.color === color) : variants
   const sizes = unique(pool.map((v) => v.size))
@@ -153,8 +156,29 @@ function ProductView({ product }: { product: Product }) {
             </p>
           )}
 
-          <button type="button" className="btn mt-8 w-full" disabled>Ajouter au panier</button>
-          <p className="mt-2 text-xs text-ink/60">La commande en ligne arrive très bientôt.</p>
+          <button
+            type="button"
+            className="btn mt-8 w-full"
+            disabled={!variant || variant.availability === 'unavailable'}
+            onClick={() => {
+              if (!variant) return
+              cart.addItem({
+                variantId: variant.id,
+                productName: product.name,
+                productSlug: product.slug,
+                sku: variant.sku,
+                size: variant.size,
+                color: variant.color,
+                unitPriceXof: variant.price_xof,
+                imageUrl: image?.urls?.thumb ?? null,
+                preorder: variant.availability === 'pre_order',
+              })
+              setAddedToCart(true)
+            }}
+          >
+            {!variant ? 'Choisis une taille' : variant.availability === 'unavailable' ? 'Indisponible' : addedToCart ? 'Ajouter à nouveau' : 'Ajouter au panier'}
+          </button>
+          {addedToCart && <Link to="/cart" className="mt-3 inline-flex text-sm font-medium underline underline-offset-4">Voir le panier · {cart.count} article(s)</Link>}
 
           <dl className="mt-8 space-y-2 border-t border-ink/10 pt-6 text-sm">
             {variant && <div className="flex gap-2"><dt className="text-ink/60">SKU</dt><dd>{variant.sku}</dd></div>}

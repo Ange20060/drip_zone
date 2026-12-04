@@ -1,33 +1,34 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { Logo } from '../../components/brand/logo'
+import { ApiError } from '../../services/api'
 import { controlApi } from '../../services/control'
 import { useAuth } from './auth/auth-context'
 
 const navigation = [
   { label: 'Overview', path: '/control', icon: 'OV', group: 'PILOTAGE' },
-  { label: 'Commandes', path: '/control/orders', icon: 'CO', group: 'VENTES' },
+  { label: 'Commandes', path: '/control/orders', icon: 'CO', group: 'VENTES', apiReady: true },
   { label: 'Produits', path: '/control/products', icon: 'PR', group: 'VENTES', apiReady: true },
   { label: 'Catégories', path: '/control/categories', icon: 'CA', group: 'VENTES', apiReady: true },
   { label: 'Marques', path: '/control/brands', icon: 'MA', group: 'VENTES', apiReady: true },
   { label: 'Inventaire', path: '/control/inventory', icon: 'IN', group: 'OPÉRATIONS', apiReady: true },
   { label: 'Fournisseurs', path: '/control/suppliers', icon: 'FO', group: 'OPÉRATIONS', apiReady: true },
   { label: 'Approvisionnement', path: '/control/procurement', icon: 'AP', group: 'OPÉRATIONS', apiReady: true },
-  { label: 'Clients', path: '/control/clients', icon: 'CL', group: 'FINANCE & CRM' },
-  { label: 'Paiements', path: '/control/payments', icon: 'PA', group: 'FINANCE & CRM' },
-  { label: 'Livraisons', path: '/control/deliveries', icon: 'LI', group: 'FINANCE & CRM' },
-  { label: 'Finances', path: '/control/finance', icon: 'FI', group: 'FINANCE & CRM' },
-  { label: 'Marketing', path: '/control/marketing', icon: 'MK', group: 'ÉDITORIAL' },
-  { label: 'Creative Studio', path: '/control/studio', icon: 'CS', group: 'ÉDITORIAL' },
-  { label: 'Archive', path: '/control/archive', icon: 'AR', group: 'ÉDITORIAL' },
-  { label: 'Notifications', path: '/control/notifications', icon: 'NO', group: 'SYSTÈME' },
-  { label: 'Paramètres', path: '/control/settings', icon: 'PA', group: 'SYSTÈME' },
-  { label: 'Journal d’activité', path: '/control/audit', icon: 'JA', group: 'SYSTÈME' },
+  { label: 'Clients', path: '/control/clients', icon: 'CL', group: 'FINANCE & CRM', apiReady: true },
+  { label: 'Paiements', path: '/control/payments', icon: 'PA', group: 'FINANCE & CRM', apiReady: true },
+  { label: 'Livraisons', path: '/control/deliveries', icon: 'LI', group: 'FINANCE & CRM', apiReady: true },
+  { label: 'Finances', path: '/control/finance', icon: 'FI', group: 'FINANCE & CRM', apiReady: true },
+  { label: 'Marketing', path: '/control/marketing', icon: 'MK', group: 'ÉDITORIAL', apiReady: true },
+  { label: 'Creative Studio', path: '/control/studio', icon: 'CS', group: 'ÉDITORIAL', apiReady: true },
+  { label: 'Archive', path: '/control/archive', icon: 'AR', group: 'ÉDITORIAL', apiReady: true },
+  { label: 'Notifications', path: '/control/notifications', icon: 'NO', group: 'SYSTÈME', apiReady: true },
+  { label: 'Paramètres', path: '/control/settings', icon: 'PA', group: 'SYSTÈME', apiReady: true },
+  { label: 'Journal d’activité', path: '/control/audit', icon: 'JA', group: 'SYSTÈME', apiReady: true },
 ]
 
 export function ControlLayout() {
-  const { user, token, logout } = useAuth()
+  const { user, token, logout, retrySession } = useAuth()
   const location = useLocation()
   const navigate = useNavigate()
   const [collapsed, setCollapsed] = useState(false)
@@ -40,6 +41,13 @@ export function ControlLayout() {
     refetchInterval: 60_000,
     retry: false,
   })
+
+  useEffect(() => {
+    if (connection.error instanceof ApiError && (connection.error.status === 401 || connection.error.status === 403)) {
+      retrySession()
+    }
+  }, [connection.error, retrySession])
+
   const currentPage = navigation.find((item) =>
     item.path === '/control' ? location.pathname === item.path : location.pathname.startsWith(item.path),
   )

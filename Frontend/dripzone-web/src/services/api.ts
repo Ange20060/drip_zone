@@ -5,7 +5,7 @@ export class ApiError extends Error {
   errors?: Record<string, string[]>
 
   constructor(status: number, message: string, errors?: Record<string, string[]>) {
-    super(message)
+    super(errors ? Object.values(errors).flat().join(' ') || message : message)
     this.status = status
     this.errors = errors
   }
@@ -40,13 +40,14 @@ export function buildQuery(query: Query): string {
 
 export async function apiRequest<T>(path: string, options: ApiRequestOptions = {}): Promise<T> {
   const headers: Record<string, string> = { Accept: 'application/json' }
-  if (options.body !== undefined) headers['Content-Type'] = 'application/json'
+  const isFormData = typeof FormData !== 'undefined' && options.body instanceof FormData
+  if (options.body !== undefined && !isFormData) headers['Content-Type'] = 'application/json'
   if (options.token) headers.Authorization = `Bearer ${options.token}`
 
   const response = await fetch(`${BASE}${path}${buildQuery(options.query ?? {})}`, {
     method: options.method ?? 'GET',
     headers,
-    body: options.body === undefined ? undefined : JSON.stringify(options.body),
+    body: options.body === undefined ? undefined : isFormData ? options.body as FormData : JSON.stringify(options.body),
     signal: options.signal,
   })
 

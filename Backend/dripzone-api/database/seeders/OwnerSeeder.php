@@ -1,9 +1,11 @@
 <?php
+
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use InvalidArgumentException;
 
 class OwnerSeeder extends Seeder
 {
@@ -12,9 +14,12 @@ class OwnerSeeder extends Seeder
         $email = env('OWNER_EMAIL');
         $password = env('OWNER_PASSWORD');
 
-        if (! $email || ! $password || strlen($password) < 12) {
-            $this->command->error('Définir OWNER_EMAIL et OWNER_PASSWORD (12 caractères min.) dans .env');
-            return;
+        if (! is_string($email) || ! filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            throw new InvalidArgumentException('Définir une adresse OWNER_EMAIL valide dans .env.');
+        }
+
+        if (! is_string($password) || strlen($password) < 12) {
+            throw new InvalidArgumentException('Définir OWNER_PASSWORD avec au moins 12 caractères dans .env.');
         }
 
         $now = now();

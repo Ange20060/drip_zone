@@ -1,0 +1,26 @@
+{
+  "id": "/",
+  "name": "DRIP ZONE — Fais parler ton drip",
+  "short_name": "DRIP ZONE",
+  "description": "Streetwear, sneakers et culture contemporaine. Avenue229.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6f3ed",
+  "theme_color": "#071b4e",
+  "icons": [
+    {
+      "src": "/drip-zone-app-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/drip-zone-app-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

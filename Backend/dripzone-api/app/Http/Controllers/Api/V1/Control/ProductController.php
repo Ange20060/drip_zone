@@ -31,9 +31,17 @@ class ProductController extends Controller
         $data = $request->validated();
 
         $product = DB::transaction(function () use ($data) {
-            $variants = Arr::pull($data, 'variants', []);
+            $variants = array_values(Arr::pull($data, 'variants', []));
             $data['slug'] = Slugger::unique(Product::class, $data['slug'] ?? $data['name']);
             $product = Product::create($data);
+
+            foreach ($variants as $index => &$variant) {
+                if (empty($variant['sku'])) {
+                    $variant['sku'] = sprintf('DZ-P%06d-V%02d', $product->id, $index + 1);
+                }
+            }
+            unset($variant);
+
             $product->variants()->createMany($variants);
 
             return $product;

@@ -8,7 +8,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
 beforeEach(function () {
-    Storage::fake('media');
+    Storage::fake(config('media.disk'));
     config(['media.public_url' => 'https://cdn.test']);
 });
 
@@ -45,9 +45,9 @@ it('stocke trois variantes WebP ré-encodées', function () {
 
     $base = \App\Models\Media::first()->base_path;
     foreach (['lg', 'md', 'thumb'] as $k) {
-        expect(Storage::disk('media')->exists("{$base}/{$k}.webp"))->toBeTrue();
+        expect(Storage::disk(config('media.disk'))->exists("{$base}/{$k}.webp"))->toBeTrue();
     }
-    $bytes = Storage::disk('media')->get("{$base}/lg.webp");
+    $bytes = Storage::disk(config('media.disk'))->get("{$base}/lg.webp");
     expect(substr($bytes, 0, 4))->toBe('RIFF')->and(substr($bytes, 8, 4))->toBe('WEBP');
     expect($res->json('data.urls.thumb'))->toStartWith('https://cdn.test/media/');
     expect($res->json('data.width'))->toBe(1200);
@@ -87,6 +87,16 @@ it('associe une image à un produit et l\'expose publiquement', function () {
     $res = $this->getJson("/api/v1/store/products/{$p->slug}")->assertOk();
     expect($res->json('data.images.0.urls.md'))->toContain('/md.webp');
     expect($res->json('data.images.0.width'))->toBe(1200);
+});
+
+it('expose les urls des images dans le catalogue Control', function () {
+    $p = mediaProduct();
+    $mediaId = upload($this)->json('data.id');
+    asOwner($this)->postJson("/api/v1/control/products/{$p->id}/images", ['media_id' => $mediaId])->assertCreated();
+
+    $res = asOwner($this)->getJson('/api/v1/control/products')->assertOk();
+
+    expect($res->json('data.0.images.0.media.urls.thumb'))->toStartWith('https://cdn.test/media/');
 });
 
 it('refuse d\'associer deux fois la même image', function () {
@@ -148,6 +158,6 @@ it('supprime une image libre avec ses fichiers', function () {
     asOwner($this)->deleteJson("/api/v1/control/media/{$m}")->assertNoContent();
 
     foreach ($paths as $path) {
-        expect(Storage::disk('media')->exists($path))->toBeFalse();
+        expect(Storage::disk(config('media.disk'))->exists($path))->toBeFalse();
     }
 });

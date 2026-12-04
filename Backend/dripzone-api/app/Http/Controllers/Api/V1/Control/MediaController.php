@@ -12,9 +12,16 @@ class MediaController extends Controller
 {
     public function index(Request $request)
     {
+        $filters = $request->validate([
+            'folder' => ['nullable', 'string', 'max:60'],
+            'q' => ['nullable', 'string', 'max:100'],
+        ]);
         $media = Media::query()
-            ->when($request->query('folder'), fn ($q, $f) => $q->where('folder', $f))
-            ->when($request->query('q'), fn ($q, $t) => $q->where('original_name', 'ilike', '%' . addcslashes($t, '%_\\') . '%'))
+            ->when($filters['folder'] ?? null, fn ($q, $f) => $q->where('folder', $f))
+            ->when($filters['q'] ?? null, function ($q, $term) {
+                $like = '%' . str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $term) . '%';
+                $q->whereRaw("LOWER(original_name) LIKE LOWER(?) ESCAPE '!'", [$like]);
+            })
             ->latest('id')
             ->paginate(30);
 
