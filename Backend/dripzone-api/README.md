@@ -61,6 +61,12 @@ The Laravel framework is open-sourced software licensed under the [MIT license](
 
 Apply database changes locally with `php artisan migrate`. The Control API and storefront checkout cover products, inventory, suppliers, procurement, orders, customers, deliveries, bank-transfer reconciliation, promo codes, delivery settings, media, archive, notifications, and the activity log.
 
+## Render deployment
+
+The repository-root `render.yaml` deploys the React storefront as a static site and the Laravel API using the backend Dockerfile. Configure the prompted `DB_URL` with a PostgreSQL connection URL, and set `CLOUDINARY_URL`, `OWNER_EMAIL`, and `OWNER_PASSWORD` before the first deploy. The owner seeder runs once after the API's first successful deployment.
+
+The Cloudinary API key must have permission to create/upload assets. Keep these values in Render's environment settings; do not commit them to the repository.
+
 Customer payments are counted only after an owner records a bank transfer that has been checked against the bank statement. Client screenshots are not proof of payment. Mobile Money (MTN, Moov, and Celtiis) is intentionally unavailable until a payment aggregator and its signed webhook configuration are selected; do not enable or mark those methods as verified before that integration exists.
 
 Storefront order totals are calculated by the API using current variant prices and validated promo codes. Delivery fees are confirmed by the owner before payment; delivery-zone fees in Control are operational references, not automatically charged checkout rates.
