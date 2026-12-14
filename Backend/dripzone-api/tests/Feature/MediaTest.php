@@ -2,12 +2,16 @@
 
 use App\Models\Brand;
 use App\Models\Category;
+use App\Models\Media;
 use App\Models\Product;
 use App\Models\User;
+use App\Services\CloudinaryMediaStorage;
+use Cloudinary\FileUtils;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
 beforeEach(function () {
+    config(['media.disk' => 'media']);
     Storage::fake(config('media.disk'));
     config(['media.public_url' => 'https://cdn.test']);
 });
@@ -16,8 +20,8 @@ function mediaProduct(): Product
 {
     $b = Brand::firstOrCreate(['slug' => 'b'], ['name' => 'B']);
     $c = Category::firstOrCreate(['slug' => 'c'], ['name' => 'C']);
-    $p = Product::create(['brand_id' => $b->id, 'category_id' => $c->id, 'name' => 'P', 'slug' => 'p' . uniqid(), 'published_at' => now()->subDay()]);
-    $p->variants()->create(['sku' => 'S' . uniqid(), 'size' => '42', 'price_xof' => 45000]);
+    $p = Product::create(['brand_id' => $b->id, 'category_id' => $c->id, 'name' => 'P', 'slug' => 'p'.uniqid(), 'published_at' => now()->subDay()]);
+    $p->variants()->create(['sku' => 'S'.uniqid(), 'size' => '42', 'price_xof' => 45000]);
 
     return $p;
 }
@@ -43,7 +47,7 @@ it('exige l\'authentification', function () {
 it('stocke trois variantes WebP ré-encodées', function () {
     $res = upload($this)->assertCreated();
 
-    $base = \App\Models\Media::first()->base_path;
+    $base = Media::first()->base_path;
     foreach (['lg', 'md', 'thumb'] as $k) {
         expect(Storage::disk(config('media.disk'))->exists("{$base}/{$k}.webp"))->toBeTrue();
     }
@@ -51,6 +55,23 @@ it('stocke trois variantes WebP ré-encodées', function () {
     expect(substr($bytes, 0, 4))->toBe('RIFF')->and(substr($bytes, 8, 4))->toBe('WEBP');
     expect($res->json('data.urls.thumb'))->toStartWith('https://cdn.test/media/');
     expect($res->json('data.width'))->toBe(1200);
+});
+
+it('génère des urls Cloudinary pour chaque taille de média', function () {
+    config(['services.cloudinary.url' => 'cloudinary://test-key:test-secret@test-cloud']);
+
+    $urls = app(CloudinaryMediaStorage::class)->urls('media/2026/12/test-image');
+
+    expect($urls)->toHaveKeys(['lg', 'md', 'thumb'])
+        ->and($urls['thumb'])->toContain('/image/upload/v1/media/2026/12/test-image/thumb.webp');
+});
+
+it('reconnaît les octets binaires dans le format Data URI Cloudinary', function () {
+    $bytes = "\x00\xFFWEBP\x00";
+    $dataUri = 'data:image/webp;base64,'.base64_encode($bytes);
+
+    expect(FileUtils::isBase64Data($dataUri))->toBeTruthy()
+        ->and(base64_decode(substr($dataUri, strpos($dataUri, ',') + 1), true))->toBe($bytes);
 });
 
 it('refuse un fichier qui n\'est pas une image', function () {
@@ -152,7 +173,7 @@ it('refuse de supprimer une image utilisée', function () {
 
 it('supprime une image libre avec ses fichiers', function () {
     $m = upload($this)->json('data.id');
-    $media = \App\Models\Media::find($m);
+    $media = Media::find($m);
     $paths = $media->paths();
 
     asOwner($this)->deleteJson("/api/v1/control/media/{$m}")->assertNoContent();

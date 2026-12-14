@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Services;
 
 use App\Models\Media;
@@ -11,17 +12,21 @@ use Intervention\Image\ImageManager;
 
 class MediaService
 {
+    public function __construct(private CloudinaryMediaStorage $cloudinary) {}
+
     public function store(UploadedFile $file, ?string $folder, ?string $alt, ?int $userId): Media
     {
-        $disk = Storage::disk(config('media.disk'));
-
+        $diskName = config('media.disk');
+        $isCloudinary = $diskName === 'cloudinary';
+        $disk = $isCloudinary ? null : Storage::disk($diskName);
         // Décodage puis ré-encodage : supprime EXIF/GPS et tout contenu embarqué
-        $image = (new ImageManager(new Driver()))->decode($file->getRealPath());
+        $image = (new ImageManager(new Driver))->decode($file->getRealPath());
         $width = $image->width();
         $height = $image->height();
 
-        $base = 'media/' . now()->format('Y/m') . '/' . Str::uuid();
+        $base = 'media/'.now()->format('Y/m').'/'.Str::uuid();
         $written = [];
+        $uploaded = [];
         $total = 0;
 
         try {
@@ -30,16 +35,22 @@ class MediaService
                 $bytes = (string) $image->encode(new WebpEncoder(config('media.quality'), strip: true));
                 $path = "{$base}/{$key}.webp";
 
-                $disk->put($path, $bytes, [
-                    'ContentType' => 'image/webp',
-                    'CacheControl' => 'public, max-age=31536000, immutable',
-                ]);
-                $written[] = $path;
+                if ($isCloudinary) {
+                    $uploaded[] = $this->cloudinary->upload($bytes, "{$base}/{$key}");
+                } else {
+                    if (! $disk->put($path, $bytes, [
+                        'ContentType' => 'image/webp',
+                        'CacheControl' => 'public, max-age=31536000, immutable',
+                    ])) {
+                        throw new \RuntimeException('Impossible d’enregistrer le fichier image.');
+                    }
+                    $written[] = $path;
+                }
                 $total += strlen($bytes);
             }
 
             return Media::create([
-                'disk' => config('media.disk'),
+                'disk' => $diskName,
                 'base_path' => $base,
                 'original_name' => Str::limit(basename($file->getClientOriginalName()), 180, ''),
                 'folder' => $folder,
@@ -50,7 +61,11 @@ class MediaService
                 'created_by' => $userId,
             ]);
         } catch (\Throwable $e) {
-            $disk->delete($written); // pas de fichiers orphelins
+            if ($isCloudinary && $uploaded) {
+                $this->cloudinary->delete($uploaded);
+            } elseif ($written) {
+                $disk->delete($written);
+            }
             throw $e;
         }
     }
@@ -58,7 +73,11 @@ class MediaService
     public function delete(Media $media): void
     {
         $paths = $media->paths();
+        if ($media->disk === 'cloudinary') {
+            $this->cloudinary->delete($paths);
+        } else {
+            Storage::disk($media->disk)->delete($paths);
+        }
         $media->delete();
-        Storage::disk($media->disk)->delete($paths);
     }
 }

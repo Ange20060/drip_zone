@@ -40,7 +40,7 @@ function adjustCall($t, int $variantId, int $qty, string $reason = 'count_correc
 }
 
 it('exige l\'authentification', function () {
-    $this->getJson('/api/v1/control/inventory')->assertUnauthorized();
+    $this->withHeader('Authorization', '')->getJson('/api/v1/control/inventory')->assertUnauthorized();
 });
 
 it('calcule le disponible et le statut, et filtre par statut', function () {
