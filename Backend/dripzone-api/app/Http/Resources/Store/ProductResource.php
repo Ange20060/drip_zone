@@ -20,8 +20,9 @@ class ProductResource extends JsonResource
             'price_from' => $this->min_price ?? $this->variants->min('price_xof'),
             'availability' => Availability::product($this->variants),
             'images' => $this->images->map(fn ($image) => [
-                'urls' => $image->media?->urls() ?? [],
-                'alt' => $image->alt ?? $image->media?->alt,
+                'variant_id' => $image->variant_id,
+                'urls' => $image->media ? $image->media->urls() : null,
+                'alt' => $image->alt ?? $image->media?->alt ?? $this->name,
                 'width' => $image->media?->width,
                 'height' => $image->media?->height,
             ])->values(),

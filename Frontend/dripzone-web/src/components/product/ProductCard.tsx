@@ -3,7 +3,8 @@ import { formatXof } from '../../lib/format'
 import type { Product } from '../../types/api'
 
 export function ProductCard({ product }: { product: Product }) {
-  const image = product.images[0]
+  const image = product.images.find((item) => item.urls?.md || item.urls?.thumb || item.urls?.lg)
+  const imageUrl = image?.urls?.md ?? image?.urls?.thumb ?? image?.urls?.lg
   const prices = product.variants.map((v) => v.price_xof)
   const min = prices.length ? Math.min(...prices) : product.price_from
   const varies = prices.length > 0 && Math.max(...prices) > Math.min(...prices)
@@ -12,14 +13,18 @@ export function ProductCard({ product }: { product: Product }) {
     <article className="product-card">
       <Link to={`/products/${product.slug}`} className="product-card-link group">
         <div className="product-card-image">
-          {image?.urls ? (
+          {imageUrl ? (
             <img
-              src={image.urls.md}
-              srcSet={`${image.urls.thumb} 400w, ${image.urls.md} 800w`}
+              src={imageUrl}
+              srcSet={[
+                image.urls?.thumb && `${image.urls.thumb} 320w`,
+                image.urls?.md && `${image.urls.md} 800w`,
+                image.urls?.lg && `${image.urls.lg} 1600w`,
+              ].filter(Boolean).join(', ')}
               sizes="(min-width: 1024px) 25vw, 50vw"
-              width={image.width ?? undefined}
-              height={image.height ?? undefined}
-              alt={image.alt}
+              width={image?.width ?? undefined}
+              height={image?.height ?? undefined}
+              alt={image?.alt ?? product.name}
               loading="lazy"
               decoding="async"
               className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"

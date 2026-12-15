@@ -65,6 +65,7 @@ function ProductView({ product }: { product: Product }) {
   const variant = sizes.length === 0 ? pool[0] : pool.find((v) => v.size === size)
 
   const image = images[imageIndex]
+  const imageUrl = image?.urls?.lg ?? image?.urls?.md ?? image?.urls?.thumb
   const prices = variants.map((v) => v.price_xof)
   const varies = prices.length > 0 && Math.max(...prices) > Math.min(...prices)
 
@@ -85,13 +86,17 @@ function ProductView({ product }: { product: Product }) {
       <div className="grid gap-8 lg:grid-cols-2 lg:gap-14">
         <div>
           <div className="product-gallery aspect-[4/5]">
-            {image?.urls ? (
+            {imageUrl ? (
               <img
-                src={image.urls.lg}
-                srcSet={`${image.urls.md} 800w, ${image.urls.lg} 1600w`}
+                src={imageUrl}
+                srcSet={[
+                  image.urls?.thumb && `${image.urls.thumb} 320w`,
+                  image.urls?.md && `${image.urls.md} 800w`,
+                  image.urls?.lg && `${image.urls.lg} 1600w`,
+                ].filter(Boolean).join(', ')}
                 sizes="(min-width: 1024px) 50vw, 100vw"
                 width={image.width ?? undefined} height={image.height ?? undefined}
-                alt={image.alt} className="h-full w-full object-cover"
+                alt={image.alt ?? product.name} className="h-full w-full object-cover"
               />
             ) : (
               <div className="flex h-full items-center justify-center font-impact text-sm uppercase tracking-widest text-ink/40">Photo à venir</div>
@@ -99,11 +104,11 @@ function ProductView({ product }: { product: Product }) {
           </div>
           {images.length > 1 && (
             <ul className="mt-3 flex gap-2 overflow-x-auto">
-              {images.map((img, i) => img.urls && (
+              {images.map((img, i) => (img.urls?.thumb || img.urls?.md || img.urls?.lg) && (
                 <li key={i} className="shrink-0">
                   <button type="button" onClick={() => setImageIndex(i)} aria-label={`Voir l’image ${i + 1}`} aria-current={i === imageIndex}
                     className={`block h-20 w-16 overflow-hidden border ${i === imageIndex ? 'border-ink' : 'border-transparent'}`}>
-                    <img src={img.urls.thumb} alt="" loading="lazy" className="h-full w-full object-cover" />
+                    <img src={img.urls?.thumb ?? img.urls?.md ?? img.urls?.lg} alt="" loading="lazy" className="h-full w-full object-cover" />
                   </button>
                 </li>
               ))}

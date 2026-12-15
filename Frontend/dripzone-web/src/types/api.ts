@@ -16,7 +16,7 @@ export interface ProductImage {
   alt: string
   width: number | null
   height: number | null
-  urls: { thumb: string; md: string; lg: string } | null
+  urls: { thumb?: string; md?: string; lg?: string } | null
 }
 
 export interface Product {
