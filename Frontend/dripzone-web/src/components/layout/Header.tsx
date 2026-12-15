@@ -1,13 +1,15 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Logo } from '../../components/brand/logo'
-import { BagIcon, CloseIcon, MenuIcon, SearchIcon } from '../../components/ui/icons'
+import { BagIcon, CloseIcon, HeartIcon, MenuIcon, SearchIcon } from '../../components/ui/icons'
 import { PRIMARY_NAV, SECONDARY_NAV } from '../../app/nav'
 import { useCart } from '../../features/cart/cart-context'
+import { useWishlist } from '../../features/wishlist/WishlistContext'
 
 export function Header() {
   const [open, setOpen] = useState(false)
   const { count } = useCart()
+  const wishlist = useWishlist()
 
   useEffect(() => {
     if (!open) return
@@ -56,6 +58,10 @@ export function Header() {
               Espace pro
             </Link>
             <Link to="/shop" aria-label="Rechercher" className="header-action"><SearchIcon /></Link>
+            <Link to="/wishlist" aria-label={`Favoris${wishlist.count ? `, ${wishlist.count} article${wishlist.count > 1 ? 's' : ''}` : ''}`} className="header-action header-wishlist">
+              <HeartIcon />
+              {wishlist.count > 0 && <span className="header-wishlist-count">{wishlist.count > 99 ? '99+' : wishlist.count}</span>}
+            </Link>
             <Link to="/track" className="header-action hidden px-2 text-xs font-medium sm:flex">Suivi</Link>
             <Link to="/cart" aria-label={`Panier${count ? `, ${count} article${count > 1 ? 's' : ''}` : ''}`} className="header-action header-cart">
               <BagIcon />
@@ -85,6 +91,7 @@ export function Header() {
             </nav>
             <div className="mt-auto flex flex-col gap-3 border-t border-ink/10 pt-6 text-sm">
               <Link to="/cart" onClick={() => setOpen(false)}>Panier</Link>
+              <Link to="/wishlist" onClick={() => setOpen(false)}>Mes favoris {wishlist.count > 0 && `(${wishlist.count})`}</Link>
               <Link to="/track" onClick={() => setOpen(false)}>Suivi de commande</Link>
               <Link to="/control" className="mobile-admin-link" onClick={() => setOpen(false)}>Espace propriétaire <span aria-hidden="true">↗</span></Link>
             </div>

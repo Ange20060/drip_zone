@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { ProductCard } from '../../components/product/ProductCard'
+import { FeaturedProductCard } from '../../components/product/FeaturedProductCard'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { catalogApi } from '../../services/catalog'
 
@@ -31,7 +32,8 @@ export function DropsPage() {
         {drops.isPending && <div className="product-grid">{Array.from({ length: 4 }, (_, i) => <div className="aspect-[4/5] animate-pulse bg-ink/5" key={i} />)}</div>}
         {drops.isError && <div className="directory-feedback"><p>Le drop ne peut pas être chargé pour le moment.</p><button className="btn-outline" onClick={() => drops.refetch()}>Réessayer</button></div>}
         {drops.data && drops.data.data.length === 0 && <div className="directory-feedback"><p>Le prochain drop se prépare. Découvre toutes les pièces disponibles en attendant.</p><Link className="btn" to="/shop">Explorer le shop</Link></div>}
-        {drops.data && drops.data.data.length > 0 && <div className="product-grid">{drops.data.data.map((product) => <ProductCard key={product.id} product={product} />)}</div>}
+        {drops.data && drops.data.data[0] && <div className="drops-featured-product"><FeaturedProductCard product={drops.data.data[0]} /></div>}
+        {drops.data && drops.data.data.length > 1 && <div className="product-grid drops-other-products">{drops.data.data.slice(1).map((product) => <ProductCard key={product.id} product={product} />)}</div>}
       </section>
     </main>
   )

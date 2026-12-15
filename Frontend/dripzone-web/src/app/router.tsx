@@ -33,6 +33,7 @@ import { CheckoutPage } from '@/features/cart/CheckoutPage'
 import { EditorialPage } from '@/features/storefront/EditorialPage'
 import { AboutPage } from '@/features/storefront/AboutPage'
 import { ContactPage } from '@/features/storefront/ContactPage'
+import { WishlistPage } from '@/features/wishlist/WishlistPage'
 
 const comingSoon = ['track']
 
@@ -75,6 +76,7 @@ export const router = createBrowserRouter([
       { path: 'shop', element: <CatalogPage /> },
       { path: 'products/:slug', element: <ProductPage /> },
       { path: 'cart', element: <CartPage /> },
+      { path: 'wishlist', element: <WishlistPage /> },
       { path: 'checkout', element: <CheckoutPage /> },
       { path: 'editorial', element: <EditorialPage /> },
       { path: 'brands', element: <BrandsDirectoryPage /> },
