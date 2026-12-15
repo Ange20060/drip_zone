@@ -1,4 +1,4 @@
-const BASE = import.meta.env.VITE_API_URL ?? 'http://drip-zone-api.onrender.com/api/v1'
+const BASE = import.meta.env.VITE_API_URL ?? 'https://drip-zone-api.onrender.com/api/v1'
 
 export class ApiError extends Error {
   status: number
