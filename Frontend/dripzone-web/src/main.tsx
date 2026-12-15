@@ -7,6 +7,7 @@ import '@fontsource/archivo-narrow/500.css'
 import '@fontsource/archivo-narrow/700.css'
 import '@/styles/index.css'
 import '@/styles/featured-products.css'
+import '@/styles/mobile-redesign.css'
 import { App } from '@/App'
 
 if ('serviceWorker' in navigator) {
