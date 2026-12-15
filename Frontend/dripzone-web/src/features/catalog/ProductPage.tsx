@@ -90,12 +90,12 @@ function ProductView({ product }: { product: Product }) {
               <img
                 src={imageUrl}
                 srcSet={[
-                  image.urls?.thumb && `${image.urls.thumb} 320w`,
-                  image.urls?.md && `${image.urls.md} 800w`,
-                  image.urls?.lg && `${image.urls.lg} 1600w`,
+                  image?.urls?.thumb && `${image.urls.thumb} 320w`,
+                  image?.urls?.md && `${image.urls.md} 800w`,
+                  image?.urls?.lg && `${image.urls.lg} 1600w`,
                 ].filter(Boolean).join(', ')}
                 sizes="(min-width: 1024px) 50vw, 100vw"
-                width={image.width ?? undefined} height={image.height ?? undefined}
+                width={image?.width ?? undefined} height={image?.height ?? undefined}
                 alt={image.alt ?? product.name} className="h-full w-full object-cover"
               />
             ) : (

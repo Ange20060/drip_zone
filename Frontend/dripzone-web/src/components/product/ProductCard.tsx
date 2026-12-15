@@ -13,13 +13,14 @@ export function ProductCard({ product }: { product: Product }) {
     <article className="product-card">
       <Link to={`/products/${product.slug}`} className="product-card-link group">
         <div className="product-card-image">
+          {product.is_featured && <span className="product-card-stamp">À l’affiche <i aria-hidden="true">✳</i></span>}
           {imageUrl ? (
             <img
               src={imageUrl}
               srcSet={[
-                image.urls?.thumb && `${image.urls.thumb} 320w`,
-                image.urls?.md && `${image.urls.md} 800w`,
-                image.urls?.lg && `${image.urls.lg} 1600w`,
+                image?.urls?.thumb && `${image.urls.thumb} 320w`,
+                image?.urls?.md && `${image.urls.md} 800w`,
+                image?.urls?.lg && `${image.urls.lg} 1600w`,
               ].filter(Boolean).join(', ')}
               sizes="(min-width: 1024px) 25vw, 50vw"
               width={image?.width ?? undefined}
@@ -34,6 +35,7 @@ export function ProductCard({ product }: { product: Product }) {
               Photo à venir
             </div>
           )}
+          <span className="product-card-cta">Voir la pièce <i aria-hidden="true">↗</i></span>
         </div>
         <div>
           <div className="product-card-meta">

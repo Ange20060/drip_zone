@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { Link, useLocation } from 'react-router-dom'
 import { ProductCard } from '../../components/product/ProductCard'
 import { CloseIcon } from '../../components/ui/icons'
 import { useCatalogFilters, toApiFilters, type Sort } from '../../hooks/useCatalogFilters'
@@ -11,7 +12,14 @@ const SORT_LABELS: Record<Sort, string> = {
   newest: 'Nouveautés', price_asc: 'Prix croissant', price_desc: 'Prix décroissant', name: 'Nom A–Z',
 }
 
+const CATEGORY_INTRO: Record<string, { eyebrow: string; title: string; copy: string; index: string }> = {
+  sneakers: { eyebrow: 'La démarche', title: 'Sneakers', copy: 'Des silhouettes qui donnent le ton. Trouve la paire qui accompagne ton prochain mouvement.', index: '01 / 03' },
+  clothing: { eyebrow: 'La silhouette', title: 'Clothing', copy: 'Des essentiels à porter à ta façon, à superposer et à faire tiens.', index: '02 / 03' },
+  accessories: { eyebrow: 'Le détail', title: 'Accessories', copy: 'La touche finale qui transforme une tenue en signature.', index: '03 / 03' },
+}
+
 export function CatalogPage() {
+  const location = useLocation()
   const { filters, update, reset, activeCount } = useCatalogFilters()
   const [sheetOpen, setSheetOpen] = useState(false)
 
@@ -26,7 +34,10 @@ export function CatalogPage() {
   const facets = useQuery({ queryKey: ['facets'], queryFn: ({ signal }) => catalogApi.facets(signal), staleTime: 300_000 })
 
   const flatCategories = (categories.data ?? []).flatMap((c) => [c, ...c.children])
-  const title = flatCategories.find((c) => c.slug === filters.category)?.name ?? 'Shop'
+  const category = CATEGORY_INTRO[filters.category]
+  const categoryName = flatCategories.find((c) => c.slug === filters.category)?.name
+  const isNewArrivals = new URLSearchParams(location.search).get('sort') === 'newest' && !filters.category
+  const title = category?.title ?? categoryName ?? (isNewArrivals ? 'New Arrivals' : 'Shop')
   useDocumentTitle(title)
 
   const panel = (
@@ -36,10 +47,25 @@ export function CatalogPage() {
 
   return (
     <div className="catalog-page mx-auto">
-      <p className="section-kicker">Avenue229 / la sélection</p>
-      <h1 className="mt-3">{title}</h1>
+      <header className="catalog-hero">
+        <div className="catalog-hero-copy">
+          <p className="section-kicker">Avenue229 / {category?.eyebrow ?? (isNewArrivals ? 'Tout juste arrivés' : 'la sélection')}</p>
+          <h1>{title}</h1>
+          <p>{category?.copy ?? (isNewArrivals
+            ? 'Les dernières pièces ajoutées à la sélection Drip Zone. Découvre-les avant qu’elles ne disparaissent.'
+            : 'Choisis tes pièces, compose ton style et fais parler ton drip.')}</p>
+          <nav className="catalog-category-links" aria-label="Explorer les catégories">
+            {[
+              ['Sneakers', '/shop?category=sneakers'],
+              ['Clothing', '/shop?category=clothing'],
+              ['Accessories', '/shop?category=accessories'],
+            ].map(([label, to]) => <Link key={to} to={to} aria-current={filters.category && to.endsWith(filters.category) ? 'page' : undefined}>{label}<span aria-hidden="true">↗</span></Link>)}
+          </nav>
+        </div>
+        <div className="catalog-hero-index" aria-hidden="true"><span>{category?.index ?? 'DZ / 229'}</span><i>✳</i></div>
+      </header>
 
-      <div className="mt-6 flex flex-wrap items-center gap-3">
+      <div className="catalog-toolbar mt-6 flex flex-wrap items-center gap-3">
         <CatalogSearch key={filters.q} query={filters.q} onSearch={(q) => update({ q })} />
 
         <button type="button" className="btn-outline lg:hidden" onClick={() => setSheetOpen(true)}>
@@ -62,7 +88,7 @@ export function CatalogPage() {
         </aside>
 
         <section className="min-w-0 flex-1" aria-live="polite" aria-busy={products.isFetching}>
-          {meta && <p className="mb-4 text-sm text-ink/60">{meta.total} produit{meta.total > 1 ? 's' : ''}</p>}
+          {meta && <p className="catalog-result-count mb-4 text-sm text-ink/60"><span>{meta.total}</span> pièce{meta.total > 1 ? 's' : ''} dans la sélection</p>}
 
           {products.isPending && (
             <div className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 xl:grid-cols-4">
@@ -78,8 +104,9 @@ export function CatalogPage() {
           )}
 
           {products.data && products.data.data.length === 0 && (
-            <div className="error-panel border border-ink/20 p-8 text-center">
-              <p>Aucun produit ne correspond à ces critères.</p>
+            <div className="catalog-empty error-panel border border-ink/20 p-8 text-center">
+              <span aria-hidden="true">✳</span>
+              <p>Aucune pièce ne correspond à ces critères.</p>
               <button type="button" className="btn mt-4" onClick={reset}>Réinitialiser les filtres</button>
             </div>
           )}

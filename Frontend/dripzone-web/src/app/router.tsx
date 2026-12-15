@@ -3,6 +3,8 @@ import { Layout } from '../components/layout/layout'
 import { CatalogPage } from '@/features/catalog/CatalogPage'
 import { ProductPage } from '@/features/catalog/ProductPage'
 import { ComingSoon } from '@/features/storefront/ComingSoon'
+import { BrandsDirectoryPage } from '@/features/storefront/BrandsDirectoryPage'
+import { DropsPage } from '@/features/storefront/DropsPage'
 import { HomePage } from '@/features/storefront/HomePage'
 import { NotFound } from '@/features/storefront/NotFound'
 import { ControlLayout } from '@/features/control/ControlLayout'
@@ -32,7 +34,7 @@ import { EditorialPage } from '@/features/storefront/EditorialPage'
 import { AboutPage } from '@/features/storefront/AboutPage'
 import { ContactPage } from '@/features/storefront/ContactPage'
 
-const comingSoon = ['brands', 'drops', 'track']
+const comingSoon = ['track']
 
 export const router = createBrowserRouter([
   { path: 'control/login', element: <LoginPage /> },
@@ -75,6 +77,8 @@ export const router = createBrowserRouter([
       { path: 'cart', element: <CartPage /> },
       { path: 'checkout', element: <CheckoutPage /> },
       { path: 'editorial', element: <EditorialPage /> },
+      { path: 'brands', element: <BrandsDirectoryPage /> },
+      { path: 'drops', element: <DropsPage /> },
       { path: 'about', element: <AboutPage /> },
       { path: 'contact', element: <ContactPage /> },
       ...comingSoon.map((path) => ({ path, element: <ComingSoon /> })),
