@@ -70,7 +70,7 @@ class OrderService
                     ->first();
                 $available = $inventory?->available() ?? 0;
 
-                if ($available < $line['quantity'] && ! $variant->is_preorderable) {
+                if ($available < $line['quantity'] && ! $variant->is_preorderable && $source !== 'storefront') {
                     throw new InsufficientStockException($variant->id, $line['quantity'], $available);
                 }
 
@@ -202,7 +202,7 @@ class OrderService
             $available = $inventory?->available() ?? 0;
             $toReserve = min($item->quantity, max(0, $available));
 
-            if ($toReserve < $item->quantity && ! $item->variant->is_preorderable) {
+            if ($toReserve < $item->quantity && ! $item->variant->is_preorderable && $order->source !== 'storefront') {
                 throw new InsufficientStockException($item->variant_id, $item->quantity, $available);
             }
 

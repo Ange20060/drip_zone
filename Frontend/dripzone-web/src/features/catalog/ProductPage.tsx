@@ -11,6 +11,7 @@ import { useCart } from '../cart/cart-context'
 function AvailabilityBadge({ value }: { value: string | null | undefined }) {
   const labels: Record<string, string> = {
     in_stock: 'Disponible',
+    available: 'Disponible',
     low_stock: 'Stock limité',
     pre_order: 'Sur commande',
     unavailable: 'Indisponible',

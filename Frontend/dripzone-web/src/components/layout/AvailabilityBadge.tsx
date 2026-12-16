@@ -1,9 +1,10 @@
 import type { Availability } from '../../types/api'
 
 const MAP: Record<Availability, { label: string; dot: string }> = {
-  in_stock: { label: 'En stock', dot: 'bg-dz-blue' },
-  pre_order: { label: 'Sur commande', dot: 'bg-earth' },
-  hybrid: { label: 'Stock + sur commande', dot: 'border border-ink' },
+  in_stock: { label: 'Disponible', dot: 'bg-dz-blue' },
+  available: { label: 'Disponible', dot: 'bg-dz-blue' },
+  pre_order: { label: 'Disponible sur commande', dot: 'bg-earth' },
+  hybrid: { label: 'Disponible', dot: 'border border-ink' },
   unavailable: { label: 'Indisponible', dot: 'bg-chrome' },
 }
 

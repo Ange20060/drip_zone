@@ -1,4 +1,4 @@
-export type VariantAvailability = 'in_stock' | 'pre_order' | 'unavailable'
+export type VariantAvailability = 'in_stock' | 'available' | 'pre_order' | 'unavailable'
 export type Availability = VariantAvailability | 'hybrid'
 
 export interface Variant {

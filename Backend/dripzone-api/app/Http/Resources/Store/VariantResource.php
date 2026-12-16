@@ -8,7 +8,7 @@ class VariantResource extends JsonResource
 {
     public function toArray($request): array
     {
-        $availability = Availability::variant($this->resource);
+        $availability = Availability::storefrontVariant($this->resource);
 
         return [
             'id' => $this->id,

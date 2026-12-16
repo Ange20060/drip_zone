@@ -73,7 +73,7 @@ export function ProductCard({ product }: { product: Product }) {
 
 function AvailabilityBadge({ value }: { value: Product['availability'] }) {
   const labels: Record<Product['availability'], string> = {
-    in_stock: 'Disponible', pre_order: 'Sur commande', unavailable: 'Indisponible', hybrid: 'Disponible · précommande',
+    in_stock: 'Disponible', available: 'Disponible', pre_order: 'Disponible sur commande', unavailable: 'Indisponible', hybrid: 'Disponible',
   }
   return <span className={`product-availability is-${value}`}>{labels[value]}</span>
 }
