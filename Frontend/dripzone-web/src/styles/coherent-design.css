@@ -1,0 +1,120 @@
+/* Shared Drip Zone design language across storefront, editorial, and Control. */
+:root {
+  --dz-ink: #151515;
+  --dz-paper: #f2f0ea;
+  --dz-navy: #101b35;
+  --dz-navy-deep: #080d20;
+  --dz-gold: #d7a66f;
+  --dz-muted: #747983;
+  --dz-line: rgb(16 27 53 / 13%);
+  --dz-surface: #fbfaf6;
+  --dz-radius: 3px;
+  --dz-shadow: 0 16px 44px rgb(8 13 32 / 8%);
+}
+
+@layer base {
+  :focus-visible { outline-color: var(--dz-gold); }
+  ::selection { background: var(--dz-gold); color: var(--dz-navy-deep); }
+}
+
+@layer components {
+  .btn, .btn-outline, .control-button, .control-button-quiet, .control-logout {
+    border-radius: var(--dz-radius);
+    transition: color .2s ease, background-color .2s ease, border-color .2s ease, transform .2s ease, box-shadow .2s ease;
+  }
+  .btn { background: var(--dz-navy); }
+  .btn:hover:not(:disabled) { background: var(--dz-gold); color: var(--dz-navy-deep); }
+  .btn-outline { border-color: rgb(16 27 53 / 24%); }
+  .btn-outline:hover { border-color: var(--dz-navy); background: var(--dz-navy); color: var(--dz-paper); }
+  .chip { border-radius: 2px; }
+}
+
+/* Consistent outer rhythm for every customer facing route. */
+.catalog-page, .directory-page, .drops-page, .wishlist-page,
+.store-cart-page, .store-checkout-page, .product-detail {
+  color: var(--dz-ink);
+}
+.directory-page, .drops-page { width: min(100% - 48px, 1440px); margin-inline: auto; }
+.catalog-page { max-width: 1440px; }
+.directory-hero, .drops-hero, .about-hero {
+  border-radius: var(--dz-radius);
+  overflow: hidden;
+}
+.catalog-hero, .directory-hero, .drops-hero, .about-hero {
+  isolation: isolate;
+}
+.section-kicker, .editorial-kicker {
+  color: #8c603c;
+  font-family: var(--font-impact);
+  font-weight: 700;
+  letter-spacing: .19em;
+  text-transform: uppercase;
+}
+.directory-hero h1, .drops-hero h1, .about-hero h1,
+.wishlist-heading h1, .store-cart-heading h1, .product-info > h1 {
+  text-wrap: balance;
+}
+.directory-brand-card, .directory-feedback, .store-cart-summary,
+.store-order-confirmation, .store-cart-empty, .wishlist-empty {
+  border-radius: var(--dz-radius);
+}
+.directory-brand-card { transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease; }
+.directory-brand-card:hover { transform: translateY(-3px); box-shadow: var(--dz-shadow); }
+.directory-brand-card.is-own { border-color: rgb(215 166 111 / 58%); }
+.drops-selection, .about-origin, .about-values, .about-signoff { border-color: var(--dz-line); }
+.drops-featured-product { margin-top: 20px; }
+.product-gallery, .product-card-image, .product-card-media, .store-cart-image { border-radius: var(--dz-radius); }
+.product-gallery { overflow: hidden; background: #e8e5dc; }
+.product-detail .chip[aria-pressed='true'] { border-color: var(--dz-navy); background: var(--dz-navy); color: var(--dz-paper); }
+.product-detail .chip:focus-visible, .featured-product-options button:focus-visible,
+.product-card-favorite:focus-visible, .featured-product-favorite:focus-visible {
+  outline: 2px solid var(--dz-gold);
+  outline-offset: 3px;
+}
+.store-cart-item { border-color: var(--dz-line); }
+.store-cart-summary { box-shadow: 0 10px 35px rgb(8 13 32 / 4%); }
+.store-checkout-form input:focus, .store-checkout-form textarea:focus,
+.catalog-page input:focus-visible, .catalog-page select:focus-visible {
+  border-color: var(--dz-gold);
+  outline: 2px solid rgb(215 166 111 / 38%);
+  outline-offset: 1px;
+}
+.footer { background: var(--dz-navy-deep); color: var(--dz-paper); }
+.footer-links a, .footer-socials a { transition: color .2s ease; }
+.footer-links a:hover, .footer-socials a:hover { color: var(--dz-gold); }
+
+/* Control uses the same palette and type, with a distinct dark navigation rail. */
+.control-sidebar { background: var(--dz-navy-deep); }
+.control-nav-link.is-active { background: rgb(215 166 111 / 15%); color: var(--dz-paper); }
+.control-nav-link.is-active::before, .control-nav-status { background: var(--dz-gold); }
+.control-nav-icon, .control-sidebar-footer small, .control-breadcrumb span,
+.control-eyebrow > span, .control-tabs button.is-active::after { color: var(--dz-gold); }
+.control-connection > span, .control-private-badge span { background: var(--dz-gold); }
+.control-button { border-color: var(--dz-navy); background: var(--dz-navy); }
+.control-button:hover { border-color: var(--dz-gold); background: var(--dz-gold); color: var(--dz-navy-deep); }
+.control-button-quiet:hover, .control-logout:hover { border-color: var(--dz-navy); background: var(--dz-navy); color: var(--dz-paper); }
+.control-metric-card, .control-panel { border-color: var(--dz-line); border-radius: var(--dz-radius); background: var(--dz-surface); box-shadow: 0 8px 28px rgb(8 13 32 / 4%); }
+.control-metric-card { border-top-color: var(--dz-gold); }
+.control-table thead { background: var(--dz-navy); }
+.control-table tbody tr:hover { background: rgb(215 166 111 / 9%); }
+.control-text-link, .control-row-actions button, .control-image-list button, .control-table-link { color: #815a39; }
+.control-search:focus-within, .control-field input:focus, .control-field select:focus,
+.control-field textarea:focus, .control-list-toolbar > select:focus {
+  border-color: var(--dz-gold);
+  box-shadow: 0 0 0 3px rgb(215 166 111 / 16%);
+  outline: 0;
+}
+.control-modal { border-radius: var(--dz-radius); border-top-color: var(--dz-gold); box-shadow: 0 24px 80px rgb(8 13 32 / 22%); }
+.control-error-panel { border-left-color: #a94a3f; }
+.control-shell :focus-visible { outline-color: var(--dz-gold); }
+
+@media (max-width: 760px) {
+  .directory-page, .drops-page { width: calc(100% - 2 * var(--mobile-gutter, 18px)); }
+  .directory-hero, .drops-hero, .about-hero { border-radius: 2px; }
+  .directory-brand-card:hover { transform: none; box-shadow: none; }
+  .store-cart-summary { box-shadow: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
