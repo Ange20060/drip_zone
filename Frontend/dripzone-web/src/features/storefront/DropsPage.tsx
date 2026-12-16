@@ -9,8 +9,10 @@ export function DropsPage() {
   useDocumentTitle('Drops')
   const drops = useQuery({
     queryKey: ['products', 'drops'],
-    queryFn: ({ signal }) => catalogApi.products({ featured: true, sort: 'newest', per_page: 12 }, signal),
+    queryFn: ({ signal }) => catalogApi.products({ sort: 'newest', per_page: 48 }, signal),
   })
+  const featured = drops.data?.data.find((product) => product.is_featured)
+  const remaining = drops.data?.data.filter((product) => product.id !== featured?.id) ?? []
 
   return (
     <main className="drops-page">
@@ -32,8 +34,8 @@ export function DropsPage() {
         {drops.isPending && <div className="product-grid">{Array.from({ length: 4 }, (_, i) => <div className="aspect-[4/5] animate-pulse bg-ink/5" key={i} />)}</div>}
         {drops.isError && <div className="directory-feedback"><p>Le drop ne peut pas être chargé pour le moment.</p><button className="btn-outline" onClick={() => drops.refetch()}>Réessayer</button></div>}
         {drops.data && drops.data.data.length === 0 && <div className="directory-feedback"><p>Le prochain drop se prépare. Découvre toutes les pièces disponibles en attendant.</p><Link className="btn" to="/shop">Explorer le shop</Link></div>}
-        {drops.data && drops.data.data[0] && <div className="drops-featured-product"><FeaturedProductCard product={drops.data.data[0]} /></div>}
-        {drops.data && drops.data.data.length > 1 && <div className="product-grid drops-other-products">{drops.data.data.slice(1).map((product) => <ProductCard key={product.id} product={product} />)}</div>}
+        {featured && <div className="drops-featured-product"><FeaturedProductCard product={featured} /></div>}
+        {remaining.length > 0 && <div className="product-grid drops-other-products">{remaining.map((product) => <ProductCard key={product.id} product={product} />)}</div>}
       </section>
     </main>
   )

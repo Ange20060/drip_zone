@@ -101,7 +101,7 @@ export function ProductsPage() {
       name: String(form.get('name')).trim(),
       slug: String(form.get('slug')).trim(),
       description: String(form.get('description')).trim(),
-      brand_id: Number(form.get('brand_id')),
+      brand_id: form.get('brand_id') ? Number(form.get('brand_id')) : null,
       category_id: Number(form.get('category_id')),
       is_active: form.get('is_active') === 'on',
       is_featured: form.get('is_featured') === 'on',
@@ -229,18 +229,11 @@ export function ProductsPage() {
                 <ControlField label="Nom du produit"><input name="name" required maxLength={180} defaultValue={editing?.name ?? ''} /></ControlField>
                 <ControlField label="Slug" hint="Laisse vide pour le générer à partir du nom."><input name="slug" maxLength={200} pattern="[a-z0-9-]*" defaultValue={editing?.slug ?? ''} /></ControlField>
                 <div className="control-form-grid">
-                  <ControlField label="Marque">
-                    {brandList.length === 0 ? (
-                      <div className="control-reference-empty">
-                        <span>Aucune marque enregistrée.</span>
-                        <Link to="/control/brands">Ajouter une marque <span aria-hidden="true">↗</span></Link>
-                      </div>
-                    ) : (
-                      <select name="brand_id" required defaultValue={editing?.brand_id || ''}>
-                        <option value="" disabled>Choisir une marque…</option>
-                        {brandList.map((brand) => <option value={brand.id} key={brand.id}>{brand.name}</option>)}
-                      </select>
-                    )}
+                  <ControlField label="Marque" hint="Facultatif. Tu pourras l’ajouter ou la modifier plus tard.">
+                    <select name="brand_id" defaultValue={editing?.brand_id ?? ''}>
+                      <option value="">Sans marque</option>
+                      {brandList.map((brand) => <option value={brand.id} key={brand.id}>{brand.name}</option>)}
+                    </select>
                   </ControlField>
                   <ControlField label="Catégorie">
                     {categoryList.length === 0 ? (
@@ -278,11 +271,11 @@ export function ProductsPage() {
                 <div className="control-form-section"><span>PUBLICATION</span></div>
                 <div className="control-checkbox-stack">
                   <label className="control-checkbox"><input type="checkbox" name="is_active" defaultChecked={editing?.is_active ?? true} /> Produit actif</label>
-                  <label className="control-checkbox"><input type="checkbox" name="published" defaultChecked={Boolean(editing?.published_at)} /> Publié sur la boutique</label>
+                  <label className="control-checkbox"><input type="checkbox" name="published" defaultChecked={isCreating || Boolean(editing?.published_at)} /> Publié sur la boutique</label>
                   <label className="control-checkbox"><input type="checkbox" name="is_featured" defaultChecked={editing?.is_featured ?? false} /> Mise en avant</label>
                 </div>
                 {error && <p className="control-inline-error" role="alert">{error}</p>}
-                <div className="control-form-actions"><button type="button" className="control-button control-button-quiet" onClick={() => { setEditing(null); setIsCreating(false) }}>Annuler</button><button className="control-button" disabled={save.isPending || brandList.length === 0 || categoryList.length === 0}>{save.isPending ? 'Enregistrement…' : 'Enregistrer le produit'}</button></div>
+                <div className="control-form-actions"><button type="button" className="control-button control-button-quiet" onClick={() => { setEditing(null); setIsCreating(false) }}>Annuler</button><button className="control-button" disabled={save.isPending || categoryList.length === 0}>{save.isPending ? 'Enregistrement…' : 'Enregistrer le produit'}</button></div>
               </form>
             )}
         </ControlModal>

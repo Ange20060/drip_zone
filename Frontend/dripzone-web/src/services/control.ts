@@ -24,7 +24,7 @@ export interface AdminProduct {
   name: string
   slug: string
   description: string | null
-  brand_id: number
+  brand_id: number | null
   category_id: number
   is_active: boolean
   is_featured: boolean
@@ -200,7 +200,7 @@ interface ResourceResponse<T> {
 
 export interface ProductInput {
   name: string
-  brand_id: number
+  brand_id: number | null
   category_id: number
   slug?: string
   description?: string

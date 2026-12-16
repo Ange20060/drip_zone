@@ -1,11 +1,16 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
+import { ProductCard } from '../../components/product/ProductCard'
 import { catalogApi } from '../../services/catalog'
 
 export function BrandsDirectoryPage() {
   useDocumentTitle('Brands')
   const brands = useQuery({ queryKey: ['brands'], queryFn: ({ signal }) => catalogApi.brands(signal), staleTime: 300_000 })
+  const products = useQuery({
+    queryKey: ['products', 'brands-index'],
+    queryFn: ({ signal }) => catalogApi.products({ sort: 'newest', per_page: 48 }, signal),
+  })
 
   return (
     <main className="directory-page">
@@ -35,6 +40,18 @@ export function BrandsDirectoryPage() {
           ))}
         </section>
       )}
+
+      <section className="directory-products" aria-labelledby="directory-products-title">
+        <div className="directory-footer-link">
+          <span className="section-kicker">La sélection Drip Zone</span>
+          <Link to="/shop" className="text-arrow">Tous les produits <span aria-hidden="true">↗</span></Link>
+        </div>
+        <h2 id="directory-products-title" className="font-display text-4xl">Les pièces du moment.</h2>
+        {products.isPending && <div className="product-grid">{Array.from({ length: 4 }, (_, index) => <div className="aspect-[4/5] animate-pulse bg-ink/5" key={index} />)}</div>}
+        {products.isError && <div className="directory-feedback"><p>Impossible de charger les produits.</p><button className="btn-outline" onClick={() => products.refetch()}>Réessayer</button></div>}
+        {products.data && products.data.data.length === 0 && <div className="directory-feedback"><p>Les prochaines pièces arrivent bientôt.</p></div>}
+        {products.data && products.data.data.length > 0 && <div className="product-grid">{products.data.data.map((product) => <ProductCard key={product.id} product={product} />)}</div>}
+      </section>
 
       <div className="directory-footer-link"><span>Une autre envie ?</span><Link to="/shop" className="text-arrow">Voir tout le shop <span aria-hidden="true">↗</span></Link></div>
     </main>

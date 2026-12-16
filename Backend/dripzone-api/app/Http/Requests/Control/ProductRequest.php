@@ -15,7 +15,7 @@ class ProductRequest extends FormRequest
         $id = $this->route('product')?->id;
 
         $rules = [
-            'brand_id' => [$req, 'integer', 'exists:brands,id'],
+            'brand_id' => ['nullable', 'integer', 'exists:brands,id'],
             'category_id' => [$req, 'integer', 'exists:categories,id'],
             'name' => [$req, 'string', 'max:180'],
             'slug' => ['nullable', 'string', 'max:200', 'regex:/^[a-z0-9-]+$/', Rule::unique('products', 'slug')->ignore($id)],

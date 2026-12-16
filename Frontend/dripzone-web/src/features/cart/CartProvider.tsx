@@ -5,15 +5,28 @@ import { CartContext } from './cart-context'
 const STORAGE_KEY = 'drip-zone-cart-v1'
 
 function readCart(): CartItem[] {
-  const raw = window.localStorage.getItem(STORAGE_KEY)
-  return raw ? JSON.parse(raw) as CartItem[] : []
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY)
+    if (!raw) return []
+    const parsed: unknown = JSON.parse(raw)
+    if (!Array.isArray(parsed)) return []
+    return parsed.filter((item): item is CartItem =>
+      item && typeof item === 'object'
+      && Number.isInteger(item.variantId) && item.variantId > 0
+      && typeof item.productName === 'string' && typeof item.productSlug === 'string'
+      && typeof item.sku === 'string' && Number.isFinite(item.unitPriceXof) && item.unitPriceXof >= 0
+      && Number.isInteger(item.quantity) && item.quantity > 0,
+    ).map((item) => ({ ...item, quantity: Math.min(50, item.quantity) }))
+  } catch {
+    return []
+  }
 }
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>(readCart)
 
   useEffect(() => {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items))
+    try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items)) } catch { /* Le panier reste utilisable pour cette session. */ }
   }, [items])
 
   const value = useMemo(() => ({

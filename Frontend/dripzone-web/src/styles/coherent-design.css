@@ -61,10 +61,21 @@
 .directory-brand-card { transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease; }
 .directory-brand-card:hover { transform: translateY(-3px); box-shadow: var(--dz-shadow); }
 .directory-brand-card.is-own { border-color: rgb(215 166 111 / 58%); }
+.directory-products { margin-top: clamp(42px, 7vw, 82px); }
+.directory-products > .directory-footer-link { margin-bottom: 15px; }
+.directory-products > h2 { margin-bottom: 25px; color: var(--dz-navy-deep); letter-spacing: -.045em; }
+.directory-products > .product-grid { margin-bottom: 30px; }
 .drops-selection, .about-origin, .about-values, .about-signoff { border-color: var(--dz-line); }
 .drops-featured-product { margin-top: 20px; }
 .product-gallery, .product-card-image, .product-card-media, .store-cart-image { border-radius: var(--dz-radius); }
 .product-gallery { overflow: hidden; background: #e8e5dc; }
+.product-card-quick-add { display: flex; min-height: 38px; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; font-family: var(--font-impact); font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.product-card-quick-add button { min-height: 38px; flex: 1; border: 1px solid var(--dz-navy); background: var(--dz-navy); color: var(--dz-paper); cursor: pointer; transition: background-color .2s ease, border-color .2s ease, color .2s ease; }
+.product-card-quick-add button:hover:not(:disabled) { border-color: var(--dz-gold); background: var(--dz-gold); color: var(--dz-navy-deep); }
+.product-card-quick-add button:disabled { border-color: rgb(16 27 53 / 15%); background: transparent; color: var(--dz-muted); cursor: not-allowed; }
+.product-card-quick-add > a { color: #815a39; font-size: 9px; text-decoration: underline; text-underline-offset: 3px; }
+.product-card-options-link { min-height: 38px; justify-content: flex-start; }
+.product-card-options-link span { color: #815a39; }
 .product-detail .chip[aria-pressed='true'] { border-color: var(--dz-navy); background: var(--dz-navy); color: var(--dz-paper); }
 .product-detail .chip:focus-visible, .featured-product-options button:focus-visible,
 .product-card-favorite:focus-visible, .featured-product-favorite:focus-visible {
@@ -113,6 +124,7 @@
   .directory-hero, .drops-hero, .about-hero { border-radius: 2px; }
   .directory-brand-card:hover { transform: none; box-shadow: none; }
   .store-cart-summary { box-shadow: none; }
+  .product-card-quick-add, .product-card-quick-add button { min-height: 42px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
