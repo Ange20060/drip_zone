@@ -5,7 +5,7 @@ export const PRIMARY_NAV = [
   { label: 'Accessories', to: '/shop?category=accessories' },
   { label: 'Brands', to: '/brands' },
   { label: 'New Arrivals', to: '/shop?sort=newest' },
-  { label: 'Drops', to: '/drops' },
+  { label: 'Drip', to: '/drops' },
 ]
 
 export const SECONDARY_NAV = [
