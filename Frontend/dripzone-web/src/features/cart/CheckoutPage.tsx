@@ -15,29 +15,66 @@ export function CheckoutPage() {
   const [promoError, setPromoError] = useState('')
   const [checkingPromo, setCheckingPromo] = useState(false)
   const [placedOrder, setPlacedOrder] = useState<StoreOrderResult | null>(null)
+  const [whatsAppLink, setWhatsAppLink] = useState('')
   const [idempotencyKey] = useState(() => crypto.randomUUID())
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!cart.items.length || submitting) return
     const form = new FormData(event.currentTarget)
+    const customer = {
+      name: String(form.get('name')).trim(),
+      phone: String(form.get('phone')).trim(),
+      email: String(form.get('email')).trim(),
+      address: String(form.get('address')).trim(),
+      city: String(form.get('city')).trim(),
+      instructions: String(form.get('instructions')).trim(),
+    }
+    // Reserve the WhatsApp tab during the user gesture; the fallback link below
+    // remains available in browsers that block pop-ups.
+    const whatsAppWindow = window.open('about:blank', '_blank')
+    if (whatsAppWindow) whatsAppWindow.opener = null
     setSubmitting(true)
     setError('')
     try {
       const order = await controlApi.placeStoreOrder({
         idempotency_key: idempotencyKey,
-        customer_name: String(form.get('name')).trim(),
-        customer_phone: String(form.get('phone')).trim(),
-        customer_email: String(form.get('email')).trim() || undefined,
-        delivery_address: String(form.get('address')).trim(),
-        delivery_city: String(form.get('city')).trim() || undefined,
-        delivery_instructions: String(form.get('instructions')).trim() || undefined,
+        customer_name: customer.name,
+        customer_phone: customer.phone,
+        customer_email: customer.email || undefined,
+        delivery_address: customer.address,
+        delivery_city: customer.city || undefined,
+        delivery_instructions: customer.instructions || undefined,
         promo_code: promoQuote?.code === promoCode.trim().toUpperCase() ? promoQuote.code : undefined,
         items: cart.items.map((item) => ({ variant_id: item.variantId, quantity: item.quantity })),
       })
+      const message = [
+        `Nouvelle commande Drip Zone · ${order.reference}`,
+        '',
+        `Client : ${customer.name}`,
+        `Téléphone : ${customer.phone}`,
+        customer.email ? `E-mail : ${customer.email}` : '',
+        `Adresse : ${customer.address}`,
+        customer.city ? `Ville : ${customer.city}` : '',
+        customer.instructions ? `Repères : ${customer.instructions}` : '',
+        '',
+        'Articles :',
+        ...order.items.map((item) => `• ${item.quantity} × ${item.product_name} (${item.sku})${[item.size, item.color].filter(Boolean).length ? ` · ${[item.size, item.color].filter(Boolean).join(' / ')}` : ''} — ${formatXof(item.subtotal_xof)}`),
+        '',
+        `Sous-total : ${formatXof(order.subtotal_xof)}`,
+        order.discount_xof > 0 ? `Réduction ${order.promo_code ?? ''} : − ${formatXof(order.discount_xof)}` : '',
+        `Frais de livraison : ${order.delivery_fee_xof === null ? 'à confirmer avec le client' : formatXof(order.delivery_fee_xof)}`,
+        `Total produits : ${formatXof(order.total_xof)}`,
+        '',
+        'Merci de contacter le client pour confirmer la livraison et le montant final.',
+      ].filter(Boolean).join('\n')
+      const link = `https://wa.me/22994796425?text=${encodeURIComponent(message)}`
+      setWhatsAppLink(link)
+      if (whatsAppWindow) whatsAppWindow.location.href = link
       setPlacedOrder(order)
       cart.clear()
     } catch (cause) {
+      whatsAppWindow?.close()
       setError(cause instanceof Error ? cause.message : 'La commande n’a pas pu être envoyée.')
     } finally {
       setSubmitting(false)
@@ -69,12 +106,13 @@ export function CheckoutPage() {
         <section className="store-order-confirmation">
           <p className="font-impact text-xs uppercase tracking-[0.24em] text-dz-blue">COMMANDE ENREGISTRÉE</p>
           <h1 className="mt-4 font-display text-5xl">On s’occupe de la suite<span className="text-earth">.</span></h1>
-          <p className="mt-5 text-sm leading-7 text-ink/65">Ta demande est enregistrée. Notre équipe confirmera les frais de livraison selon ta zone avant la suite du traitement.</p>
+          <p className="mt-5 text-sm leading-7 text-ink/65">Ta commande est enregistrée. WhatsApp s’ouvre avec son récapitulatif et tes coordonnées pour prévenir l’équipe. Envoie le message pour qu’elle puisse te contacter et confirmer les frais de livraison.</p>
           <div className="store-order-reference"><span>RÉFÉRENCE</span><strong>{placedOrder.reference}</strong></div>
           <div className="store-cart-summary-row"><span>Sous-total produits</span><strong>{formatXof(placedOrder.subtotal_xof)}</strong></div>
           {placedOrder.discount_xof > 0 && <div className="store-cart-summary-row"><span>Code {placedOrder.promo_code}</span><strong>− {formatXof(placedOrder.discount_xof)}</strong></div>}
           <div className="store-cart-summary-row"><span>Total produits</span><strong>{formatXof(placedOrder.total_xof)}</strong></div>
           <p className="mt-3 text-xs text-ink/55">Aucun paiement n’a été confirmé ni débité sur cette page.</p>
+          {whatsAppLink && <a href={whatsAppLink} target="_blank" rel="noopener noreferrer" className="btn mt-5 w-full">Ouvrir WhatsApp et envoyer le récapitulatif</a>}
           <Link to="/shop" className="btn mt-8">Retour à la boutique</Link>
         </section>
       </main>
@@ -121,7 +159,8 @@ export function CheckoutPage() {
           <button type="submit" className="btn mt-2 w-full" disabled={submitting}>
             {submitting ? 'Envoi en cours…' : 'Envoyer ma demande de commande'}
           </button>
-          <p className="mt-3 text-center text-xs leading-5 text-ink/50">La livraison sera confirmée par l’équipe. Aucun paiement n’est demandé ici.</p>
+          <label className="store-whatsapp-consent"><input type="checkbox" name="whatsapp_consent" required /><span>J’accepte de transmettre mes coordonnées et le récapitulatif de cette commande à Drip Zone via WhatsApp afin de confirmer la livraison.</span></label>
+          <p className="mt-1 text-center text-xs leading-5 text-ink/50">Après l’enregistrement, WhatsApp préparera un message à envoyer à l’équipe. Aucun paiement n’est demandé ici.</p>
         </form>
         <aside className="store-cart-summary">
           <p className="font-impact text-[10px] uppercase tracking-[0.18em] text-ink/50">TA SÉLECTION</p>

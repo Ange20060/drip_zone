@@ -37,9 +37,10 @@ class ProductCatalogQuery
 
         if (! empty($f['category'])) {
             $slug = $f['category'];
-            $q->whereHas('category', fn ($c) => $c
-                ->where('slug', $slug)
-                ->orWhereHas('parent', fn ($p) => $p->where('slug', $slug)));
+            $q->whereHas('category', fn ($c) => $c->where(function ($match) use ($slug) {
+                $match->where('slug', $slug)
+                    ->orWhereHas('parent', fn ($p) => $p->where('slug', $slug));
+            }));
         }
 
         if (! empty($f['brand'])) {
